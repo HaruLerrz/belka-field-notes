@@ -21,7 +21,7 @@
 * [壹傳媒即時V新聞｜影片播放清單](https://www.youtube.com/playlist?list=PLMMW3aKk2vAQe8wA_mcc-QjmktJycoAZV)  
   以國際、生活、科技與即時議題為主的短篇新聞影片；工作內容包含資料整理、約一分鐘口播腳本、影片製作與 YouTube 上架。
 
-* [壹傳媒即時V新聞｜文字版彙整](https://yimedia.com.tw/tag/%e5%a3%b9%e5%82%b3%e5%aa%92%e5%8d%b3%e6%99%82v%e6%96%b0%e8%81%9e/)  
+* [壹傳媒即時V新聞｜文字版彙整備份](https://web.archive.org/web/20260718183141/https://yimedia.com.tw/category/breaking-news-2/v%E6%96%B0%E8%81%9E/)  
   V新聞網站文字版，保留新聞標題、摘要與署名文章紀錄。
 
 ### Other Direct Collections
