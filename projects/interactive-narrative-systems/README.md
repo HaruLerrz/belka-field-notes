@@ -107,7 +107,7 @@ status={
 
 後續仍偶爾出現舊世界、角色設定或其他對話脈絡被重新帶入的情況，因此又陸續加入記憶隔離指令、初始化規則與 prompt 防污染措施。
 
-2025 年 5 月，我曾向 AI 平台服務 詢問 API 是否能提供 stateless request、記憶重置或個別 session 隔離。當時客服回覆尚未支援此類功能。
+2025 年 5 月，我曾向 AI 平台服務詢問 API 是否能提供 stateless request、記憶重置或個別 session 隔離。當時客服回覆尚未支援此類功能。
 
 近期模型平台增加歷史訊息數量限制與跨對話 memory 開關後，我也立即將這些設定加入目前版本，進一步降低平台端既有上下文干擾本地 `lastStatus` 的可能性。
 
@@ -287,7 +287,7 @@ T7C 的後端主要載入兩類外部 prompt 模組：
 | 模型回覆存在延遲，使用者可能沒有注意到新內容已完成 | UI | 在送出按鈕加入閃爍紅點，提示已有新回覆 |
 | 單一玩家的初始化判定會永久追加到共用 `prefixPrompt` | Node.js／prompt packaging | 改用每次 request 各自建立的 `effectivePrefixPrompt` |
 | 角色重置與畫面清除的結果不夠明確 | UI／API handling | 檢查 reset response、區分後端角色重置與前端畫面清除，並同步清除狀態欄與暫存回覆 |
-| API 平台端仍可能帶入既有對話脈絡 | API／context control | 在 AI 平台服務 提供相關功能後，加入 history limit 與跨對話 memory 關閉設定 |
+| API 平台端仍可能帶入既有對話脈絡 | API／context control | 在 AI 平台服務提供相關功能後，加入 history limit 與跨對話 memory 關閉設定 |
 
 ## Versioning and Recent Maintenance
 
