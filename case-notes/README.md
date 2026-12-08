@@ -36,6 +36,10 @@
 
 整理 Hunyuan3D Mini 介面未提供的 Texture 流程、相依套件、Windows 原生元件編譯、Diffusers 相容性、8GB VRAM offload、runtime 匯入路徑驗證與成功輸出紀錄。
 
+### [3D Asset Production Guide](3d-asset-production/)
+
+保存五篇完整教材，涵蓋 AI 四視圖、Modly Hunyuan3D 2 MV、Texturizer、Mac Blender、Codex 技能及資產驗收工作流程。
+
 ## Navigation
 
 * [返回 Selected Works](../profile/works.md)

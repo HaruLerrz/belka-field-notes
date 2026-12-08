@@ -192,6 +192,9 @@
 * [Digital Workflow Prototyping](../case-notes/digital-workflow-prototyping.md)  
   整理問題拆解、AI 輔助原型、實機測試、錯誤修正與文件化的共同流程。
 
+* [3D Asset Production Guide](../case-notes/3d-asset-production/)  
+  將《萬安出口》的 3D 資產製作方式整理成五篇完整教學，涵蓋 AI 四視圖、Modly 混元 MV、Texturizer、Mac Blender／Codex 協作及分階段驗收。
+
 ### Web & Browser
 
 * [ChatGPT Usage Analytics Exporter](../tools/chatgpt-usage-analytics-exporter/)  

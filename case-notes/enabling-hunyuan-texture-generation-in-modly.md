@@ -280,6 +280,10 @@ models/hunyuan3d-mini/generate/_hy3dgen/hy3dgen/texgen/differentiable_renderer/m
 * 將編譯模組放入實際 package 目錄，讓貼圖補洞從 Python／NumPy fallback 切換到 C++ extension。
 * 記錄失敗嘗試與恢復原始 loader 的過程，區分暫時可執行的替代作法與最終採用的修正。
 
+## Related Guide
+
+相關的 [3D Asset Production Guide](3d-asset-production/README.md) 整理 AI 四視圖、Modly Hunyuan3D 2 MV、Texturizer，以及 Mac Blender／Codex 的完整資產製作流程。
+
 ## Navigation
 
 * [返回 Case Notes](README.md)
