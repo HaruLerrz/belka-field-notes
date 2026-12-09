@@ -124,12 +124,35 @@ GitHub 可以先理解成**有版本紀錄的共用資料夾，加上可以討�
 | 術語 | 白話解釋 |
 | --- | --- |
 | **Repository（repo）** | 存放專案及歷史的共用空間 |
+| **Main／預設分支** | 開啟 repo 時預設看到的主要版本；常稱為 `main`，但也可能使用其他名稱 |
 | **Issue** | 尚未有對應修改的問題單、待辦單 |
-| **Branch** | 在正式版本旁邊另開一條修改路線 |
+| **Branch（分支）** | 同一個 repo 裡獨立進行修改的工作線；合併前不會直接改動其他分支 |
+| **Fork** | 從既有 repo 建立另一個與原專案保有關聯的 repo，通常放在自己的 GitHub 帳號下 |
 | **Commit / SHA** | 一次具識別碼的版本紀錄，可確定測試對應哪個版本 |
-| **Pull Request（PR）** | 提議把一條修改路線的內容納入另一條的討論頁面 |
+| **Pull Request（PR）** | 提議將來源分支的修改納入目標分支的審查與討論頁面；來源也可以是 Fork 裡的分支 |
 | **Draft PR** | 工作仍在製作或尚未準備正式審查的 PR |
+| **Merge（合併）** | 把已決定採納的修改合入目標分支；是否部署或發布需要另外確認 |
 | **Worktree** | 同個專案額外建立的一份工作目錄，便於平行施工 |
+
+**Branch 和 Fork 應該怎麼選？先看你是否能修改原專案。**
+
+- **自己的專案或有寫入權限的共用 repo**：通常直接建立 Branch。例如網站的 `main` 是目前正式版本，開一條 `fix/form-validation` 分支修正表單；確認完成後，透過 PR 請人審查並決定是否合併回 `main`。即使只有自己一人，也能用這個方式保存審查紀錄。
+- **別人的專案、沒有寫入權限，或希望獨立維護**：先 Fork，得到自己帳號下的另一個 repo，再在 Fork 裡建立 Branch、修改與提交。想把成果貢獻回原作者的專案時，從 Fork 的修改分支向原專案提出 PR；原作者決定是否接受。原專案通常稱為 **upstream（上游）**。
+
+```text
+同一個 repo 的 Branch：
+你的專案 / 修改分支 ──提出 PR──▶ 你的專案 / main
+
+跨 repo 的 Fork + Branch：
+你的 Fork / 修改分支 ──提出 PR──▶ 原作者的專案 / main
+```
+
+**直接看兩個真實例子：**
+
+1. **同一 repo 的 Branch**：[belka-avatar-cam PR #1](https://github.com/HaruLerrz/belka-avatar-cam/pull/1) 是從 `HaruLerrz/belka-avatar-cam` 的 `docs/initial-spec-and-work-order` 分支提出 PR，目標是**同一個 repo 的 `main`**。詳情可接著看[第 4-4 節](#4-4-真實案例公開的-belka-avatar-cam-pr-1)。
+2. **從 Fork 向原專案貢獻**：[Legacy Notepad 的實作紀錄](../legacy-notepad-upstream-pr.md) 使用 `HaruLerrz/legacy-notepad` 這份 Fork，向原作者的 `forloopcodes/legacy-notepad` 提交修改。每項修正可在 Fork 裡使用不同 Branch，分別送交上游審查。
+
+**另外兩個常見混淆：** 把 GitHub 上的 repo 下載到電腦稱為 **Clone**；Fork 則是 GitHub 上另一份有關聯的 repo。Fork 仍可建立很多 Branch，原專案更新後也需要視情況用 `Sync fork` 同步。PR 提出時還沒有自動合併；審查、合併與實際部署各有自己的確認步驟。
 
 ### 4-1. ChatGPT 能直接在 PR 寫工單？
 
@@ -137,14 +160,14 @@ GitHub 可以先理解成**有版本紀錄的共用資料夾，加上可以討�
 
 這和直接在聊天裡打一篇「請 Codex 修正」有明顯差別：工單存進專案的 GitHub PR，實作者、新監工和人類都能從同一處追溯最新要求、返修紀錄和版本。
 
-PR 本身需要分支及可比較的變更；若目前只有一個想法，可以先請 AI 建立 Issue 或規格分支，再適時建立 Draft PR。
+PR 要指定來源分支、目標分支與可比較的修改；來源可以在同一個 repo，也可以來自 Fork。若目前只有一個想法，可以先請 AI 建立 Issue 或規格分支，再適時建立 Draft PR。
 
 ### 4-2. 從提出需求到完成驗收
 
 1. **你說明想達成的效果**：例如「手機報名表送出失敗時，要看得懂哪裡錯」。
 2. **監工確認範圍**：哪些欄位、錯誤如何提示、不要破壞哪些功能，以及怎樣才算成功。
 3. **監工正式發布工單**：在合適的 Issue／PR 寫入背景、修改範圍、禁止事項、驗收標準與必要程式定位，確認 GitHub 回傳網址。
-4. **實作者收件**：讀取網址、確認最新分支、工作目錄與版本；跨平台不能自動互傳時，以連結交接並確認確實收件。
+4. **實作者收件**：讀取網址、確認來源 repo（使用 Fork 時）、最新分支、工作目錄與版本；跨平台不能自動互傳時，以連結交接並確認確實收件。
 5. **實作者施工與回報**：修改檔案、執行對應測試、提交 commit，留下完整 SHA、實際測試結果與未測事項。
 6. **監工驗收或退件**：讀回差異與證據，必要時在原 PR 下達具體返修要求，再檢查新提交。
 7. **授權整合與發布**：由有權者確認是否合併、部署或發行，分別確認各步結果。
@@ -411,6 +434,8 @@ S02 的對話已無法繼續。現在正式指派你接手其尚未完成的內�
 ### 延伸閱讀與來源
 
 - [公開案例：belka-avatar-cam PR #1](https://github.com/HaruLerrz/belka-avatar-cam/pull/1)
+- [GitHub：Branches](https://docs.github.com/en/pull-requests/reference/branches)
+- [GitHub：Forks](https://docs.github.com/en/pull-requests/reference/forks)
 - [GitHub：Pull Requests](https://docs.github.com/en/pull-requests/get-started/about-pull-requests)
 - [GitHub：Reviewing changes in a PR](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/reviewing-proposed-changes-in-a-pull-request)
 - [OpenAI：Codex 與 `AGENTS.md` 的開發工作流程](https://developers.openai.com/cookbook/examples/codex/iterating-development-workflows-with-codex)
