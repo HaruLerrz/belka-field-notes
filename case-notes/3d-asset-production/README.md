@@ -12,7 +12,7 @@
 | [04｜Mac Blender 完整流程](modly_tutorial_04_Mac_howto.md) | Apple Silicon 環境、Codex 準備 Blender／bpy、技能、材質、骨架、動作、場景與展示 |
 | [05｜Codex 開工包](modly_tutorial_05_codex_skills_bundle.md) | 提供 Mac 本機 Codex 的環境準備、技能安裝、來源模型檢查與交接指令 |
 
-初次使用可從第 01 篇選擇路線。Mac Blender 路線以第 04、05 篇為主；多視角建模與 Texturizer 路線可參考第 02、03 篇。
+初次使用可從[第 01 篇](modly_tutorial_01_main.md)選擇路線。Mac Blender 路線以[第 04 篇](modly_tutorial_04_Mac_howto.md)、[第 05 篇](modly_tutorial_05_codex_skills_bundle.md)為主；多視角建模與 Texturizer 路線可參考[第 02 篇](modly_tutorial_02_hunyuan3d_mv_meta_prompting.md)、[第 03 篇](modly_tutorial_03_texturizer.md)。
 
 ## 版本與使用說明
 

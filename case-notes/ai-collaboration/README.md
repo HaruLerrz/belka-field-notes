@@ -9,7 +9,7 @@
 | [讓 AI 組成能交接的專案團隊](ai-collaboration-github-pr-guide.md) | **先從這篇開始。** 了解多對話分工、GitHub PR、監工接班、實作者換代、工具選擇與 Skill 載入，並查看真實案例及可複製提示詞。 |
 | [一件東西為什麼會出現在這裡？](hegelian-design-reasoning-guide.md) | 需要審查介面、遊戲、故事、系統或工作流程的設計理由時，使用「存在、位置、關係」與反事實檢查。 |
 
-GitHub **Pull Request（PR）** 可以理解成提出修改、討論施工要求並審查結果的紀錄頁面；主指南第 4 節有完整白話介紹。
+GitHub **Pull Request（PR）** 可以理解成提出修改、討論施工要求並審查結果的紀錄頁面；[主指南第 4 節](ai-collaboration-github-pr-guide.md#4-github-pr把-ai-對話變成有紀錄的工作流程)有完整白話介紹。
 
 ## Real Example
 

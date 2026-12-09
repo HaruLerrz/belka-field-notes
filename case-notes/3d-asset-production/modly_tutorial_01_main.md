@@ -10,14 +10,14 @@
 
 | 你的情況 | 從哪裡開始 | 接下來怎麼做 |
 | --- | --- | --- |
-| **Apple Silicon（M 系列）Mac** | [第 04 篇：Mac 完整教學](modly_tutorial_04_Mac_howto.md) | 第 04 篇已包含四視圖、Modly、Blender 材質、動作與場景。把 [第 05 篇開工包](modly_tutorial_05_codex_skills_bundle.md) 交給本機 Codex，讓它先準備環境與技能。 |
+| **Apple Silicon（M 系列）Mac** | [第 04 篇：Mac 完整教學](modly_tutorial_04_Mac_howto.md) | 內容已包含四視圖、Modly、Blender 材質、動作與場景。把 [第 05 篇開工包](modly_tutorial_05_codex_skills_bundle.md) 交給本機 Codex，讓它先準備環境與技能。 |
 | Windows／Linux，具 NVIDIA GPU，想用 Texturizer 貼圖 | [第 02 篇：AI 四視圖](modly_tutorial_02_hunyuan3d_mv_meta_prompting.md) | 先用 Modly 生成並驗收灰模，再按 [第 03 篇：Texturizer](modly_tutorial_03_texturizer.md) 操作。依實際機器確認套件與 GPU 條件。 |
-| Intel Mac | [第 04 篇第 2 節：環境分流](modly_tutorial_04_Mac_howto.md) | 先確認可用的 Blender 版本與技能相容性；可從已有的 GLB 開始。Modly 官方平台目標為 Apple Silicon。 |
-| 已有 GLB，準備用 Mac 繼續做材質、動作或場景 | [第 05 篇：Codex 開工包](modly_tutorial_05_codex_skills_bundle.md) | 完成環境與技能準備後，再接第 04 篇對應章節。 |
+| Intel Mac | [第 04 篇第 2-1 節：環境分流](modly_tutorial_04_Mac_howto.md#2-1-依電腦環境選擇流程) | 先確認可用的 Blender 版本與技能相容性；可從已有的 GLB 開始。Modly 官方平台目標為 Apple Silicon。 |
+| 已有 GLB，準備用 Mac 繼續做材質、動作或場景 | [第 05 篇：Codex 開工包](modly_tutorial_05_codex_skills_bundle.md) | 完成環境與技能準備後，再接[第 04 篇](modly_tutorial_04_Mac_howto.md)對應章節。 |
 
-**使用 Mac 的讀者建議先看第 04、05 篇。** 不必預先手動尋找 Blender 路徑；Codex 會先檢查現有環境，缺少時準備相容的完整 Blender 或官方 bpy，並實際測試保存、匯出與渲染。遇到它無法代辦的系統確認或權限步驟，再依具體提示處理。
+**使用 Mac 的讀者建議先看[第 04 篇](modly_tutorial_04_Mac_howto.md)、[第 05 篇](modly_tutorial_05_codex_skills_bundle.md)。** 不必預先手動尋找 Blender 路徑；Codex 會先檢查現有環境，缺少時準備相容的完整 Blender 或官方 bpy，並實際測試保存、匯出與渲染。遇到它無法代辦的系統確認或權限步驟，再依具體提示處理。
 
-Texturizer 的這份教學以 NVIDIA GPU 為實際目標。Mac 的材質、UV 與烘焙流程，放在第 04 篇的 Codex＋Blender 路線。來源：[Modly 平台說明](https://github.com/lightningpixel/modly#platform-notes)、[MV 擴充支援與需求](https://github.com/open-southeners/modly-hunyuan3d-mv-extension#requirements)、[Texturizer 硬體說明](https://github.com/cocktailpeanut/texturizer#vram-notes)。
+Texturizer 的這份教學以 NVIDIA GPU 為實際目標。Mac 的材質、UV 與烘焙流程，放在[第 04 篇](modly_tutorial_04_Mac_howto.md)的 Codex＋Blender 路線。來源：[Modly 平台說明](https://github.com/lightningpixel/modly#platform-notes)、[MV 擴充支援與需求](https://github.com/open-southeners/modly-hunyuan3d-mv-extension#requirements)、[Texturizer 硬體說明](https://github.com/cocktailpeanut/texturizer#vram-notes)。
 
 ## 2. 五份文件各自負責什麼
 
@@ -27,7 +27,7 @@ Texturizer 的這份教學以 NVIDIA GPU 為實際目標。Mac 的材質、UV �
 | [02｜指揮 AI 製作四視圖](modly_tutorial_02_hunyuan3d_mv_meta_prompting.md) | 從角色設定、正面定稿、背側設定，到四格驗收與 Modly 建模。 | 想專心練習生圖與多視角建模時使用。 |
 | [03｜Texturizer 貼圖](modly_tutorial_03_texturizer.md) | Pinokio 安裝、參考圖、模式選擇、貼圖驗收與排錯。 | 使用符合需求的 NVIDIA 環境時使用。 |
 | [04｜Mac 完整流程](modly_tutorial_04_Mac_howto.md) | 自動準備 Blender／bpy、20 個技能、四視建模、材質、UV、骨架、動畫、場景與 Three.js／rng-vfx。 | Mac 端的完整製作流程；四視圖內容已整合在內。 |
-| [05｜給 Codex 的開工包](modly_tutorial_05_codex_skills_bundle.md) | 環境準備、技能安裝、來源模型檢查與完整技能連結。 | 整份交給本機 Codex 閱讀並執行，再依第 04 篇逐階段確認。 |
+| [05｜給 Codex 的開工包](modly_tutorial_05_codex_skills_bundle.md) | 環境準備、技能安裝、來源模型檢查與完整技能連結。 | 整份交給本機 Codex 閱讀並執行，再依[第 04 篇](modly_tutorial_04_Mac_howto.md)逐階段確認。 |
 
 ## 3. 所有路線共用的四視圖規格
 
@@ -49,7 +49,7 @@ Texturizer 的這份教學以 NVIDIA GPU 為實際目標。Mac 的材質、UV �
 
 MV 作者提供的參考為 NVIDIA 約 6 GB VRAM；Apple Silicon 使用 MPS／fp32，作者估計約 12 GB 以上統一記憶體，並註明這是尚未量測的估計。這兩個數字分別對應不同硬體環境；實際能否完成仍需用自己的素材測試。[MV 需求](https://github.com/open-southeners/modly-hunyuan3d-mv-extension#requirements)
 
-Blender／bpy 的版本、Python、CPU 架構與渲染裝置由第 04、05 篇的環境指令確認。Texturizer 的硬體與貼圖注意事項請依第 03 篇逐項檢查。
+Blender／bpy 的版本、Python、CPU 架構與渲染裝置由[第 04 篇](modly_tutorial_04_Mac_howto.md)、[第 05 篇](modly_tutorial_05_codex_skills_bundle.md)的環境指令確認。Texturizer 的硬體與貼圖注意事項請依[第 03 篇](modly_tutorial_03_texturizer.md)逐項檢查。
 
 ## 5. 官方入口
 
