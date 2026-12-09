@@ -20,6 +20,10 @@
 
 整理小型工具、AI 輔助原型、實機測試、錯誤修正與文件化流程。
 
+### [AI Collaboration & GitHub PR](ai-collaboration/)
+
+整理多對話分工、監工與實作者交接、GitHub PR 工單及設計思辨，提供完整指南、可複製指令、公開案例與原始 Skill。
+
 ### [Legacy Notepad Upstream Contributions](legacy-notepad-upstream-pr.md)
 
 整理從 Windows Notepad 使用痛點出發，進入 C++ / Win32 開源 codebase，完成 zh-TW、設定保存、RichEdit 搜尋／貼上／取代與鍵盤操作修正，並拆成多個 upstream PR 的實測流程。
