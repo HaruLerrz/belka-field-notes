@@ -105,4 +105,8 @@
 
 ---
 
-[返回案例正文](../README.md#2-1-兩份啟動指令如何改變救援方向)
+## Navigation
+
+* [返回記憶救援案例](../README.md#2-1-兩份啟動指令如何改變救援方向)
+* [返回 Case Notes](../../README.md)
+* [返回根 README](../../../README.md)
