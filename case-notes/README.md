@@ -20,6 +20,10 @@
 
 整理小型工具、AI 輔助原型、實機測試、錯誤修正與文件化流程。
 
+### [ChatGPT Long-Term Memory Recovery](chatgpt-long-term-memory-recovery/)
+
+記錄長期記憶維護事故後，如何啟動唯讀取證與獨立備援對話，逐條核實、提交及更正歷史記憶，直到使用者確認救援成功。
+
 ### [AI Collaboration & GitHub PR](ai-collaboration/)
 
 整理多對話分工、監工與實作者交接、GitHub PR 工單及設計思辨，提供完整指南、可複製指令、公開案例與原始 Skill。
