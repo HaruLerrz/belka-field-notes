@@ -28,7 +28,7 @@
 
 ### [ChatGPT Long-Term Memory Recovery](chatgpt-long-term-memory-recovery/)
 
-記錄長期記憶維護事故後，如何啟動唯讀取證與獨立備援對話，逐條核實、提交及更正歷史記憶，直到使用者確認救援成功。
+記錄長期記憶維護事故後，如何啟動唯讀取證與獨立備援對話，逐條核實、提交及更正歷史記憶，直到使用者確認救援成功。 另收錄[救援後的安全整理與備份](chatgpt-long-term-memory-recovery/memory-maintenance.md)，記錄如何在保留重要資訊的前提下整理記憶。
 
 ## Engineering & Compatibility
 
