@@ -10,7 +10,7 @@
 
 ### [ChatGPT Usage Analytics Exporter](chatgpt-usage-analytics-exporter/)
 
-使用 Firefox／Tampermonkey 匯出 ChatGPT Usage Analytics 的每日用量、Token、分類統計與當前額度窗口，產生 JSON 或 CSV。v1.1.0 已實測成功，並保留資料來源與計量單位的驗證紀錄。
+使用 Firefox／Tampermonkey 匯出 ChatGPT Usage Analytics 的每日用量、Token、分類統計與當前額度窗口，產生 JSON 或 CSV。v1.2.0 新增自訂日期、歷史分段查詢及來源缺口診斷，並保留各版本的驗證紀錄。
 
 ### [ChatGPT Promo Cards Hider](chatgpt-codex-promo-hider/)
 
