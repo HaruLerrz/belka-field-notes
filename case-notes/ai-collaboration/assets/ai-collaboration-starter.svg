@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="463" viewBox="0 0 440 463" role="img" aria-labelledby="title desc" lang="zh-Hant">
+  <title id="title">AI 協作的推薦起步配置</title>
+  <desc id="desc">建立三個獨立工作對話，可以使用同一平台或不同 AI 工具。A 是主要監工，規劃與驗收；B 是實作者，實作與測試；C 是預備監工，先唯讀熟悉專案並待命接班。透過工具或使用者轉交連結，各自使用有權存取的 GitHub 專案紀錄。</desc>
+  <style>
+    svg { font-family: system-ui, -apple-system, "Microsoft JhengHei", "PingFang TC", "Noto Sans CJK TC", sans-serif; }
+    .outer { fill:#ffffff; stroke:#8c959f; }
+    .row { fill:#f6f8fa; stroke:#d0d7de; }
+    .text { fill:#1f2328; }
+    .muted { fill:#424a53; }
+    .tag { fill:#ffffff; stroke:#8c959f; }
+    .accent { fill:#075e4b; }
+    .line { fill:none; stroke:#57606a; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    @media (prefers-color-scheme: dark) {
+      .outer { fill:#161b22; stroke:#8b949e; }
+      .row { fill:#21262d; stroke:#484f58; }
+      .text { fill:#f0f6fc; }
+      .muted { fill:#c9d1d9; }
+      .tag { fill:#161b22; stroke:#8b949e; }
+      .accent { fill:#7ee2c0; }
+      .line { stroke:#b1bac4; }
+    }
+  </style>
+  <!-- Role grouping: independent conversations may run on the same or different platforms. -->
+  <rect class="outer" x="8" y="8" width="424" height="292" rx="12"/>
+  <text class="text" x="24" y="38" font-size="23" font-weight="700">三個獨立工作對話</text>
+  <text class="muted" x="24" y="64" font-size="19">可使用同一平台或不同 AI 工具</text>
+  <g>
+    <rect class="row" x="24" y="82" width="392" height="62" rx="8"/>
+    <rect class="tag" x="36" y="94" width="39" height="38" rx="6"/>
+    <text class="accent" x="55.5" y="119" text-anchor="middle" font-size="22" font-weight="700">A</text>
+    <text class="text" x="90" y="106" font-size="21" font-weight="700">主要監工</text>
+    <text class="muted" x="90" y="130" font-size="18">規劃、工單、審查與驗收</text>
+  </g>
+  <g>
+    <rect class="row" x="24" y="152" width="392" height="62" rx="8"/>
+    <rect class="tag" x="36" y="164" width="39" height="38" rx="6"/>
+    <text class="accent" x="55.5" y="189" text-anchor="middle" font-size="22" font-weight="700">B</text>
+    <text class="text" x="90" y="176" font-size="21" font-weight="700">實作者</text>
+    <text class="muted" x="90" y="200" font-size="18">實作、測試、交付</text>
+  </g>
+  <g>
+    <rect class="row" x="24" y="222" width="392" height="62" rx="8"/>
+    <rect class="tag" x="36" y="234" width="39" height="38" rx="6"/>
+    <text class="accent" x="55.5" y="259" text-anchor="middle" font-size="22" font-weight="700">C</text>
+    <text class="text" x="90" y="246" font-size="21" font-weight="700">預備監工</text>
+    <text class="muted" x="90" y="270" font-size="18">唯讀熟悉專案，待命接班</text>
+  </g>
+  <!-- A shared record with explicit human/tool mediation, not automatic agent dispatch. -->
+  <path class="line" d="M 34 309 V 354 M 28 316 L 34 309 L 40 316 M 28 347 L 34 354 L 40 347"/>
+  <text class="text" x="54" y="327" font-size="19" font-weight="600">透過工具或你轉交連結</text>
+  <text class="muted" x="54" y="349" font-size="18">依各自權限讀取與更新</text>
+  <rect class="outer" x="8" y="362" width="424" height="93" rx="12"/>
+  <text class="text" x="24" y="390" font-size="22" font-weight="700">GitHub 共用專案紀錄</text>
+  <text class="muted" x="24" y="418" font-size="19">需求與規格　·　PR 工單</text>
+  <text class="muted" x="24" y="442" font-size="19">版本紀錄　·　交接文件</text>
+</svg>

@@ -66,6 +66,8 @@ Plus 有短週期與每週額度；短週期接近耗盡時，如果等到自然
 
 ### 也可以考慮分開訂閱兩個帳戶
 
+[AI 協作主指南](ai-collaboration-github-pr-guide.md)的推薦配置可以在同一帳號內建立，也可以搭配不同 AI 平台。帳戶與訂閱的配置依實際工作量、工具能力及成本決定。
+
 OpenAI [官方帳戶切換說明](https://help.openai.com/en/articles/20001068-using-multiple-chatgpt-accounts-on-web-and-mobile)明確支援個人持有多個 ChatGPT 帳戶，並可同時登入兩個帳戶以便切換。若有適合分開的工作，例如日常使用與獨立開發工作線，也可以比較各帳戶分別訂閱的總成本與單一高階方案的差異。
 
 帳戶的訂閱、對話、記憶、檔案及設定彼此獨立。採用雙帳戶時，應按照工作責任分配，透過 GitHub 等共用紀錄維持交接，並計入額外訂閱及同步成本。使用方式仍需遵守[服務條款](https://openai.com/policies/row-terms-of-use/)；官方提供多帳戶功能，並未因此允許規避使用限制。
