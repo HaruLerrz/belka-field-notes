@@ -42,6 +42,10 @@
 
 ## Windows & Devices
 
+### [Codex Project Name Repair](codex-project-name-repair/)
+
+針對 Codex Windows 本機專案無法改名的已知雙 SQLite 結構，提供唯讀盤點、手動配對、備份、名稱修復及復原；通用初版已通過合成測試，Windows 實機待驗證。
+
 ### [MSI Claw RGB Slot GUI](msi-claw-rgb-slot-gui/)
 
 透過 HID payload 控制 MSI Claw A1M 的按鍵與燈環顏色，並整理成 PowerShell GUI、依賴安裝與 preset 流程。

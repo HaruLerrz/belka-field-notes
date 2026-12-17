@@ -40,6 +40,10 @@
 
 整理既有 Word 1.1a native x64 port fork 的 build、legacy C / Win32 相容性、字型 rendering／Unicode 排查，以及以 branch／worktree 隔離修正、build 與實機驗證的過程。
 
+### [Codex Windows Project Rename Repair](codex-windows-cross-account-project-rename.md)
+
+記錄跨帳號使用 Codex 時的專案改名故障，透過雙 SQLite 唯讀取證、身分核對、備份及最小範圍修改完成實機修復，並整理通用工具。
+
 ## 3D Asset Production & Publishing
 
 ### [3D Asset Production Guide](3d-asset-production/)
