@@ -67,7 +67,16 @@ Linux 容器、Node.js v22.16.0，執行：
 
 原始模式沿用既有同源請求，保存回應而不保存 HTTP 標頭、Cookie 或 bootstrap。原始 JSON 本身可能包含敏感資訊，應留在本機；診斷摘要使用固定欄位名稱及統計，不包含原始欄位值或任意原始鍵路徑。名稱比對的候選結果需進一步查核，不能直接推定歷史訂閱方案或重設事件存在。
 
-v1.3.0 的原始匯出、診斷摘要、真實瀏覽器視覺與大量歷史回應的記憶體需求尚未實測。上節 v1.2.0 的歷史匯出驗證仍有效，僅代表當時受測版本與帳戶回應；歷史升級與重設事件仍待證實。
+### 真實欄位診斷（2026-12-17 12:44）
+
+使用者安裝 v1.3.0 後提供 `ChatGPT_Usage_FIELD_DIAGNOSTIC_2026-12-17_12-44-14.json`，自訂範圍為 2026-10-01 至 2026-11-30。檢查結果如下：
+
+* 14 次實際請求，13 次 HTTP 200、1 次 HTTP 400；`collection_status=completed_with_partial_data`。
+* `counts` 三段成功，32 天有紀錄（10-25 至 11-30）；`category_shares` 三段成功，61 天完整覆蓋；Plugin 26 天，Skill 成功回傳空資料。模型 Token 細項單日探測 HTTP 400。其餘區段未繼續請求。
+* 明確的已知方案及額度窗口、重設時間等欄位來自 `current_snapshot_endpoint`；歷史日期查詢未取得可確認的歷史方案及額度重設事件。診斷自身標記 `historical_subscription_status`、`historical_quota_status` 為 `unverified`。
+* v1.3.0 的實際欄位診斷已完成；原始私人 JSON 的內容完整性、瀏覽器視覺及大量歷史回應的記憶體需求仍未獨立驗證。原始帳戶資料留在本機。
+
+用量彙總及方案規劃的應用見[大型 AI 專案的額度規劃](../../case-notes/ai-collaboration/ai-project-usage-planning.md)。
 
 ## Future Work
 
