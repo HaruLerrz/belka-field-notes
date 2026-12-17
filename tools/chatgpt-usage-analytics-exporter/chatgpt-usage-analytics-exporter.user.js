@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT Usage Analytics Exporter（繁體中文）
 // @namespace    https://haruz.art/
-// @version      1.2.0
+// @version      1.3.0
 // @description  依自訂日期或全部歷史匯出 ChatGPT 用量分析、Token、Credits、工具活動及額度資訊（JSON/CSV）。
 // @author       Haruz & ChatGPT
 // @match        https://chatgpt.com/settings/usage*
@@ -303,6 +303,125 @@
       signal?.addEventListener('abort', onAbort, { once: true });
     });
   }
+  // 原始模式僅保存既有同源 GET 的 JSON 回應；不保存請求／回應標頭或登入權杖。
+  // 一般匯出仍使用原本的欄位白名單。
+  let rawCapture = null;
+  const auditGroups = {
+    subscription: /(?:plan|subscription|tier|membership|entitlement|billing)/i,
+    plan_change: /(?:upgrade|downgrade|plan_change|subscription_change|transition)/i,
+    quota_window: /(?:quota|allowance|window|rate_limit|period)/i,
+    quota_limit: /(?:limit|allowance|capacity|cap|quota|maximum)/i,
+    remaining: /(?:remaining|balance|available|left)/i,
+    proportion: /(?:percent|ratio|fraction|share|utilization)/i,
+    used: /(?:used|consumed|credits|utilization)/i,
+    reset: /(?:reset|renew|replenish|refresh)/i,
+    temporal: /(?:date|timestamp|effective|_at$|_time$|period|start|end|expires)/i,
+    event: /(?:event|history|historical|change|transition)/i,
+  };
+  function normalizedKey(key) { return key.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase(); }
+  function auditRaw(entries) {
+    // 診斷僅列候選欄位路徑與型別；不複製值，也不推論事件或歷史方案。
+    const findings = new Map();
+    for (const entry of entries) {
+      if (!Object.hasOwn(entry, 'body')) continue;
+      const source = entry.path.split('?')[0];
+      const scope = source === `${PREFIX}/usage` ? 'current_snapshot_endpoint' : 'dated_query_endpoint';
+      const stack = [{ value: entry.body, path: '$' }];
+      while (stack.length) {
+        const {value, path} = stack.pop();
+        if (!value || typeof value !== 'object') continue;
+        if (Array.isArray(value)) {
+          for (const child of value) stack.push({value: child, path: `${path}[]`});
+          continue;
+        }
+        for (const [key, child] of Object.entries(value)) {
+          const k = normalizedKey(key);
+          const next = `${path}[${JSON.stringify(key)}]`;
+          const groups = Object.entries(auditGroups).filter(([, re]) => re.test(k)).map(([name]) => name);
+          if (groups.length) {
+            const id = JSON.stringify([source,next]);
+            if (!findings.has(id)) findings.set(id, {source, scope, path:next, normalized_key:k, groups, occurrences:0, successful_occurrences:0, null_occurrences:0, empty_array_occurrences:0, nonempty_array_occurrences:0, value_types:[], response_indices:[]});
+            const f = findings.get(id);
+            f.occurrences++;
+            if (entry.ok) f.successful_occurrences++;
+            if (child === null) f.null_occurrences++;
+            if (Array.isArray(child)) f[child.length ? 'nonempty_array_occurrences' : 'empty_array_occurrences']++;
+            const type = child === null ? 'null' : Array.isArray(child) ? 'array' : typeof child;
+            if (!f.value_types.includes(type)) f.value_types.push(type);
+            if (f.response_indices[f.response_indices.length-1] !== entry.index) f.response_indices.push(entry.index);
+          }
+          if (child && typeof child === 'object') stack.push({value:child,path:next});
+        }
+      }
+    }
+    const fields = Array.from(findings.values());
+    const summary = {};
+    for (const e of entries) {
+      const source = e.path.split('?')[0];
+      const scope = source === `${PREFIX}/usage` ? 'current_snapshot_endpoint' : 'dated_query_endpoint';
+      const row = summary[source] || (summary[source] = {scope, response_count:0, http_success_count:0, json_success_count:0, json_error_count:0, matched_field_paths:0, groups:{}});
+      row.response_count++;
+      if (e.ok) row.http_success_count++;
+      if (Object.hasOwn(e, 'body')) row[e.ok ? 'json_success_count' : 'json_error_count']++;
+    }
+    for (const f of fields) {
+      const row = summary[f.source];
+      row.matched_field_paths++;
+      for (const g of f.groups) {
+        const n = row.groups[g] || (row.groups[g] = {paths:0, occurrences:0, successful_occurrences:0, nonempty_array_occurrences:0});
+        n.paths++; n.occurrences += f.occurrences; n.successful_occurrences += f.successful_occurrences; n.nonempty_array_occurrences += f.nonempty_array_occurrences;
+      }
+    }
+    return {
+      interpretation: '候選欄位名稱比對；可能誤判或漏判，需查閱原始值及時間語意。查詢日期不等於方案生效日期；當前窗口不得回填歷史。',
+      historical_subscription_status: 'unverified', historical_quota_status: 'unverified',
+      response_count: entries.length, http_success_response_count: entries.filter(e=>e.ok).length, successful_json_response_count: entries.filter(e=>e.ok&&Object.hasOwn(e,'body')).length,
+      summary, fields,
+    };
+  }
+  function rawEnvelope(capture, report, error = null) {
+    return {
+      schema: 'haruz.chatgpt-usage-raw.v1',
+      privacy: 'PRIVATE: 未經欄位篩選的 API JSON 回應，可能含帳戶識別或敏感資料。僅本機保存，勿直接上傳。',
+      requested_range: capture.range,
+      exported_at_iso: new Date().toISOString(),
+      collection_status: error ? 'interrupted_or_failed' : report?.diagnostics?.partial_data ? 'completed_with_partial_data' : 'completed',
+      collection_error: error,
+      raw_body_semantics: 'body 為未篩選的解析後 JSON；body_json_text 為可取得的原始 JSON 文字。非 JSON 內容不保存。',
+      current_quota_semantics: '無日期參數的 /usage 為當前快照；如其中另有明確歷史事件，須獨立驗證。',
+      responses: capture.entries,
+      field_audit: auditRaw(capture.entries),
+      filtered_report_semantics: 'filtered_report 的欄位白名單、資料清理與隱私說明只適用該子物件；responses 保留未篩選原始 JSON。',
+      filtered_report: report,
+    };
+  }
+  // 診斷摘要僅允許固定名稱、狀態碼、日期範圍及計數；不含任意原始鍵路徑或原始欄位值。
+  const DIAGNOSTIC_KEYS = new Set(`plan plan_type plan_name plan_id subscription subscription_plan subscription_tier subscription_status subscription_history plan_history plan_changes plan_change_events subscription_events subscription_changes subscription_change_events tier membership entitlement entitlements billing_period billing_history upgrade upgrade_at upgrade_event upgrade_events downgrade downgrade_at downgrade_events old_plan new_plan previous_plan current_plan effective_date effective_at date timestamp start_date end_date start_at end_at starts_at ends_at started_at ended_at expires_at created_at updated_at period_start period_end window_start window_end quota quotas quota_limit quota_limits quota_history quota_windows quota_window allowance allowances rate_limit rate_limits rate_limit_history additional_rate_limits primary_window secondary_window limit_window_seconds window_seconds limit limit_value total_limit usage_limit maximum capacity remaining remaining_percent remaining_percentage remaining_ratio remaining_credits available_credits available balance used used_percent used_percentage used_credits credits total_credits used_ratio percent percentage reset reset_at reset_after_seconds reset_events reset_history reset_type resets renewal renew_at events event_type history historical_data historical_usage status`.split(' '));
+  function diagnosticFromRaw(raw) {
+    const named = new Map();
+    for (const f of raw.field_audit.fields) {
+      if (!DIAGNOSTIC_KEYS.has(f.normalized_key)) continue;
+      const key = `${f.source}|${f.normalized_key}`;
+      if (!named.has(key)) named.set(key, {source:f.source, scope:f.scope, field:f.normalized_key, occurrences:0, successful_occurrences:0, null_occurrences:0, empty_array_occurrences:0, nonempty_array_occurrences:0, value_types:[], response_indices:[]});
+      const r = named.get(key);
+      for (const k of ['occurrences','successful_occurrences','null_occurrences','empty_array_occurrences','nonempty_array_occurrences']) r[k] += f[k];
+      r.value_types = [...new Set([...r.value_types,...f.value_types])];
+      r.response_indices = [...new Set([...r.response_indices,...f.response_indices])].sort((a,b)=>a-b);
+    }
+    const coverage = {};
+    for (const [source,c] of Object.entries(raw.filtered_report?.diagnostics?.source_coverage || {})) {
+      coverage[source] = Object.fromEntries(['requested_days','requested_chunks','successful_chunks','failed_chunks','unattempted_chunks','returned_rows_before_dedup','distinct_dates','earliest_date','latest_date','duplicate_rows','conflicting_rows','invalid_date_rows','out_of_range_rows_filtered','dates_without_record_count'].map(k=>[k,c[k]]));
+    }
+    return {
+      schema:'haruz.chatgpt-usage-field-diagnostic.v1',
+      exported_at_iso:raw.exported_at_iso, requested_range:raw.requested_range, collection_status:raw.collection_status, collection_error:raw.collection_error,
+      interpretation:raw.field_audit.interpretation,
+      historical_subscription_status:'unverified', historical_quota_status:'unverified',
+      responses:raw.responses.map(({index,path,attempt,received_at_iso,http_status,ok,body_status})=>({index,path,attempt,received_at_iso,http_status,ok,body_status})),
+      summary:raw.field_audit.summary, known_field_matches:Array.from(named.values()), daily_coverage:coverage,
+      note:'僅固定欄位名稱、請求範圍與統計；未知欄位候選的完整名稱及原始值請留在私人 JSON 內核對。',
+    };
+  }
   async function readEndpoint(path) {
     const token = getToken();
     const options = { method: 'GET', credentials: 'include', cache: 'no-store', headers: {}, signal: abortController?.signal };
@@ -312,11 +431,28 @@
       let response;
       try { response = await fetch(path, options); }
       catch (error) {
+        if (rawCapture) rawCapture.entries.push({index:rawCapture.entries.length,path,attempt:attempt+1,received_at_iso:null,http_status:null,ok:false,body_status:cancelled || error?.name === 'AbortError' ? 'aborted' : 'network_error'});
         if (cancelled || error?.name === 'AbortError') throw new Error('已取消');
         if (attempt < 2) { await pause(1000 * (attempt + 1)); continue; }
         throw new Error(`NETWORK：${error.message}`);
       }
-      if (response.ok) return response.json();
+      if (rawCapture) {
+        const entry = { index: rawCapture.entries.length, path, attempt: attempt + 1,
+          received_at_iso: new Date().toISOString(), http_status: response.status ?? (response.ok ? 200 : null), ok: response.ok };
+        rawCapture.entries.push(entry);
+        try {
+          if (typeof response.text === 'function') {
+            const original = await response.text();
+            entry.body = JSON.parse(original);
+            entry.body_json_text = original; // 原始 JSON 字串：保留數字字面值、重複鍵及原始格式供核對。
+          } else entry.body = await response.json();
+          entry.body_status = 'json';
+        } catch (_) { entry.body_status = 'not_parseable_json'; }
+        if (response.ok) {
+          if (!Object.hasOwn(entry, 'body')) throw new Error('回應不是有效 JSON');
+          return entry.body;
+        }
+      } else if (response.ok) return response.json();
       if ((response.status === 429 || response.status >= 500) && attempt < 2) {
         await pause(response.status === 429 ? 2000 * (attempt + 1) : 1000 * (attempt + 1));
         continue;
@@ -343,6 +479,7 @@
     if (location.hostname !== 'chatgpt.com') throw new Error('請在官方 ChatGPT 網站操作。');
     const now = new Date();
     const range = chooseRange(now);
+    if (rawCapture) rawCapture.range = { start_date:range.start, end_date_exclusive:range.exclusive, days:range.days, mode:range.mode };
     const chunks = splitDates(range.start, range.exclusive);
     const received = {};
     const errors = [];
@@ -431,7 +568,7 @@
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown',
       requested_range: { start_date: range.start, end_date_exclusive: range.exclusive, days: range.days, mode: range.mode },
       quota_windows: quotas(received.quota),
-      quota_snapshot: { captured_at_iso: quotaCapturedAt, filtered_original_fields: quotaSnapshot(received.quota), status: received.quota ? 'success' : 'unavailable' },
+      quota_snapshot: { scope: 'current_snapshot_only', captured_at_iso: quotaCapturedAt, filtered_original_fields: quotaSnapshot(received.quota), status: received.quota ? 'success' : 'unavailable' },
       daily_usage: received.counts,
       daily_model_tokens: received.model_token_details,
       daily_category_shares: received.category_shares,
@@ -506,10 +643,20 @@
   let startInput;
   let endInput;
   let cancelButton;
+  let diagnosticButton;
+  let lastDiagnostic = null;
+  function saveRaw(report, error = null) {
+    const raw = rawEnvelope(rawCapture, report, error);
+    lastDiagnostic = diagnosticFromRaw(raw);
+    download(JSON.stringify(raw, null, 2) + '\n', `ChatGPT_Usage_PRIVATE_RAW${error ? '_PARTIAL' : ''}_${stamp(new Date())}.json`, 'application/json;charset=utf-8');
+  }
   let working = false;
   function setStatus(message) { if (status) status.textContent = message; }
   async function exportReport(format) {
     if (working) return;
+    if (format === 'raw' && !window.confirm('原始 JSON 可能含帳戶識別碼或其他敏感資料，僅供本機分析。不要直接上傳或分享。確定匯出？')) return;
+    rawCapture = format === 'raw' ? {range:null, entries:[]} : null;
+    if (rawCapture) lastDiagnostic = null;
     working = true;
     cancelled = false;
     abortController = new AbortController();
@@ -522,18 +669,28 @@
       const report = await collect();
       if (cancelled) throw new Error('已取消');
       const name = `ChatGPT_Usage_All_Dimensions_${stamp(new Date())}`;
-      if (format === 'csv') download(csvFromReport(report), `${name}.csv`, 'text/csv;charset=utf-8');
+      if (format === 'raw') saveRaw(report);
+      else if (format === 'csv') download(csvFromReport(report), `${name}.csv`, 'text/csv;charset=utf-8');
       else download(JSON.stringify(report, null, 2) + '\n', `${name}.json`, 'application/json;charset=utf-8');
       const coverageFlag = report.diagnostics.partial_data ? '；部分來源／範圍未取得（詳見 JSON diagnostics）' : '';
-      setStatus(`完成：${report.daily_usage.length} 個有紀錄日期／${report.rows.length} 筆分類數值${coverageFlag}。缺少日期不能視為零。`);
+      setStatus(`${format === 'raw' ? '已產生私人原始 JSON；請妥善保存。可另存欄位診斷。' : ''}完成：${report.daily_usage.length} 個有紀錄日期／${report.rows.length} 筆分類數值${coverageFlag}。缺少日期不能視為零。`);
     } catch (error) {
-      if (cancelled) setStatus('已取消。沒有產生新的匯出檔。');
+      if (rawCapture?.entries.length) {
+        try {
+          saveRaw(null, cancelled ? 'cancelled' : 'collection_failed');
+          setStatus('已產生部分原始回應；查詢未完整完成。請勿直接分享原始檔。');
+        } catch (_) {
+          setStatus('原始資料匯出失敗；未能產生檔案。請嘗試縮小查詢區間。');
+        }
+      } else if (cancelled) setStatus('已取消。沒有產生新的匯出檔。');
       else { setStatus(`失敗：${error.message}`); console.warn('[ChatGPT Usage Exporter]', error.message); }
     } finally {
+      rawCapture = null;
       working = false;
       abortController = null;
       for (const b of panel.querySelectorAll('button')) b.disabled = false;
       cancelButton.disabled = true;
+      diagnosticButton.disabled = !lastDiagnostic;
       rangeSelect.disabled = false;
       startInput.disabled = false;
       endInput.disabled = false;
@@ -544,6 +701,7 @@
     b.type = 'button';
     b.textContent = label;
     b.style.cssText = 'padding:6px 9px;border-radius:7px;cursor:pointer;color:white;background:#167a68;border:1px solid #167a68;font-size:12px;';
+    if (format === 'raw') b.title = '未篩選 API JSON；可能含敏感資料，僅供本機保存';
     b.addEventListener('click', () => exportReport(format));
     return b;
   }
@@ -607,7 +765,18 @@
       abortController?.abort();
       setStatus('正在取消讀取…');
     });
-    buttons.append(makeButton('全分類 JSON', 'json'), makeButton('分類明細 CSV', 'csv'), cancelButton);
+    diagnosticButton = document.createElement('button');
+    diagnosticButton.type = 'button';
+    diagnosticButton.textContent = '欄位診斷 JSON';
+    diagnosticButton.title = '上次原始匯出的欄位摘要，僅統計及固定名稱，不重新查詢';
+    diagnosticButton.disabled = true;
+    diagnosticButton.style.cssText = 'padding:6px 9px;border-radius:7px;background:#fff;color:#167a68;border:1px solid #167a68;font-size:12px;cursor:pointer;';
+    diagnosticButton.addEventListener('click', () => {
+      if (working || !lastDiagnostic) return;
+      download(JSON.stringify(lastDiagnostic, null, 2) + '\n', `ChatGPT_Usage_FIELD_DIAGNOSTIC_${stamp(new Date())}.json`, 'application/json;charset=utf-8');
+      setStatus('已產生上次原始匯出的欄位診斷；不含原始欄位值。');
+    });
+    buttons.append(makeButton('全分類 JSON', 'json'), makeButton('分類明細 CSV', 'csv'), makeButton('原始 JSON（私人）', 'raw'), diagnosticButton, cancelButton);
     status = document.createElement('div');
     status.setAttribute('role', 'status');
     status.setAttribute('aria-live', 'polite');
