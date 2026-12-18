@@ -19,6 +19,8 @@ Windows 上的 Codex 本機專案顯示名稱修復工具（v0.1.0，2026-12-17�
 
 ## Usage
 
+工具處理兩份資料庫中的名稱紀錄。資料位置及對應關係見[雙 SQLite 結構圖](../../case-notes/codex-windows-cross-account-project-rename.md#2-確定修復的最小範圍)。
+
 ### 1. 唯讀盤點
 
 在包含腳本的資料夾開啟 PowerShell：

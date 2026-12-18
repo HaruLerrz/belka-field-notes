@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="774" viewBox="0 0 440 774" role="img" aria-labelledby="title desc" lang="zh-Hant">
+<title id="title">議題溯源追蹤器：查證與發布流程</title><desc id="desc">同一投稿的待查說法經 AI query planner 與外部搜尋；投稿 URL 經正規化後與搜尋來源合併，建立 source map。AI final writer 產出草稿，系統整理文章、核對來源、執行發布判斷。符合發布條件可發布，來源不足或引用未對應保留草稿，需人工檢查則進入審核。公開版概念流程。</desc>
+<style>svg {--canvas:#ffffff;--surface:#f6f8fa;--stroke:#8c959f;--border:#d0d7de;--text:#1f2328;--muted:#424a53;--line:#57606a;--green:#075e4b;--greenbg:#ddf4e8;--blue:#1856a3;--bluebg:#e8f1ff;--amber:#825000;--amberbg:#fff1cf;--bar:#64748b;--extra:#16825d;--figure:#dce4ec;--outline:#424a53; font-family:system-ui,-apple-system,"Microsoft JhengHei","PingFang TC","Noto Sans CJK TC",sans-serif;}
+@media (prefers-color-scheme: dark) { svg {--canvas:#161b22;--surface:#21262d;--stroke:#8b949e;--border:#484f58;--text:#f0f6fc;--muted:#c9d1d9;--line:#b1bac4;--green:#7ee2c0;--greenbg:#17392f;--blue:#a6c8ff;--bluebg:#22354e;--amber:#f7d58c;--amberbg:#3e3020;--bar:#73849a;--extra:#55c59b;--figure:#526579;--outline:#e1e7ee;} }
+.f-canvas {fill:var(--canvas);} .s-canvas {stroke:var(--canvas);}
+.f-surface {fill:var(--surface);} .s-surface {stroke:var(--surface);}
+.f-stroke {fill:var(--stroke);} .s-stroke {stroke:var(--stroke);}
+.f-border {fill:var(--border);} .s-border {stroke:var(--border);}
+.f-text {fill:var(--text);} .s-text {stroke:var(--text);}
+.f-muted {fill:var(--muted);} .s-muted {stroke:var(--muted);}
+.f-line {fill:var(--line);} .s-line {stroke:var(--line);}
+.f-green {fill:var(--green);} .s-green {stroke:var(--green);}
+.f-greenbg {fill:var(--greenbg);} .s-greenbg {stroke:var(--greenbg);}
+.f-blue {fill:var(--blue);} .s-blue {stroke:var(--blue);}
+.f-bluebg {fill:var(--bluebg);} .s-bluebg {stroke:var(--bluebg);}
+.f-amber {fill:var(--amber);} .s-amber {stroke:var(--amber);}
+.f-amberbg {fill:var(--amberbg);} .s-amberbg {stroke:var(--amberbg);}
+.f-bar {fill:var(--bar);} .s-bar {stroke:var(--bar);}
+.f-extra {fill:var(--extra);} .s-extra {stroke:var(--extra);}
+.f-figure {fill:var(--figure);} .s-figure {stroke:var(--figure);}
+.f-outline {fill:var(--outline);} .s-outline {stroke:var(--outline);}
+text {font-weight:400;} .line {fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;} .figure {stroke:var(--outline);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;fill:var(--figure);} .detail {fill:none;stroke:var(--outline);stroke-width:1.6;stroke-linecap:round;}</style>
+<defs><marker id="arr-line" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="f-line" d="M0 0 L8 4 L0 8 Z"/></marker><marker id="arr-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="f-blue" d="M0 0 L8 4 L0 8 Z"/></marker><marker id="arr-green" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="f-green" d="M0 0 L8 4 L0 8 Z"/></marker><marker id="arr-amber" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="f-amber" d="M0 0 L8 4 L0 8 Z"/></marker></defs>
+<rect x="0" y="0" width="440" height="774" rx="0" class="f-canvas" />
+<rect x="8" y="8" width="424" height="758" rx="12" class="f-canvas s-stroke" />
+<text x="24" y="37" font-size="23" style="font-weight:700" text-anchor="start" class="f-text">議題溯源｜查證流程</text>
+<text x="24" y="63" font-size="17" text-anchor="start" class="f-muted">同一筆投稿，來源匯整後再撰寫與驗證</text>
+<rect x="24" y="80" width="392" height="58" rx="7" class="f-surface s-border" />
+<text x="220.0" y="105" font-size="20" style="font-weight:700" text-anchor="middle" class="f-text">公開投稿</text>
+<text x="220.0" y="126" font-size="17" text-anchor="middle" class="f-muted">待查說法、補充資料與 URL</text>
+<path d="M220 138 V149 H118 V165" class="line s-line" marker-end="url(#arr-line)" />
+<path d="M220 149 H322 V165" class="line s-line" marker-end="url(#arr-line)" />
+<rect x="24" y="166" width="188" height="56" rx="7" class="f-bluebg s-border" />
+<text x="118.0" y="191" font-size="17" style="font-weight:700" text-anchor="middle" class="f-blue">AI query planner</text>
+<text x="118.0" y="212" font-size="16" text-anchor="middle" class="f-muted">整理搜尋 query</text>
+<rect x="228" y="166" width="188" height="56" rx="7" class="f-surface s-border" />
+<text x="322.0" y="191" font-size="19" style="font-weight:700" text-anchor="middle" class="f-text">投稿 URL</text>
+<text x="322.0" y="212" font-size="16" text-anchor="middle" class="f-muted">正規化來源線索</text>
+<path d="M118 222 V237" class="line s-line" marker-end="url(#arr-line)" />
+<rect x="24" y="238" width="188" height="40" rx="7" class="f-surface s-border" />
+<text x="118.0" y="264.0" font-size="18" style="font-weight:700" text-anchor="middle" class="f-text">外部來源搜尋</text>
+<path d="M118 278 V296 H220 V309" class="line s-line" marker-end="url(#arr-line)" />
+<path d="M322 222 V296 H220" class="line s-line" />
+<rect x="24" y="310" width="392" height="60" rx="7" class="f-surface s-border" />
+<text x="220.0" y="335" font-size="20" style="font-weight:700" text-anchor="middle" class="f-text">來源去重與正規化</text>
+<text x="220.0" y="356" font-size="17" text-anchor="middle" class="f-muted">Source map｜穩定來源 ID</text>
+<path d="M220 370 V385" class="line s-line" marker-end="url(#arr-line)" />
+<rect x="24" y="386" width="392" height="58" rx="7" class="f-bluebg s-border" />
+<text x="220.0" y="411" font-size="20" style="font-weight:700" text-anchor="middle" class="f-blue">AI final writer</text>
+<text x="220.0" y="432" font-size="17" text-anchor="middle" class="f-muted">依受控來源集合產生草稿</text>
+<path d="M220 444 V459" class="line s-line" marker-end="url(#arr-line)" />
+<rect x="24" y="460" width="392" height="58" rx="7" class="f-surface s-border" />
+<text x="220.0" y="485" font-size="20" style="font-weight:700" text-anchor="middle" class="f-text">Article builder</text>
+<text x="220.0" y="506" font-size="15" text-anchor="middle" class="f-muted">Markdown、metadata、source references</text>
+<path d="M220 518 V533" class="line s-line" marker-end="url(#arr-line)" />
+<rect x="24" y="534" width="392" height="58" rx="7" class="f-surface s-border" />
+<text x="220.0" y="559" font-size="20" style="font-weight:700" text-anchor="middle" class="f-text">來源驗證</text>
+<text x="220.0" y="580" font-size="17" text-anchor="middle" class="f-muted">核對引用是否對應 source map</text>
+<path d="M220 592 V607" class="line s-line" marker-end="url(#arr-line)" />
+<rect x="24" y="608" width="392" height="43" rx="7" class="f-surface s-border" />
+<text x="220.0" y="635.5" font-size="20" style="font-weight:700" text-anchor="middle" class="f-text">發布判斷</text>
+<path d="M220 651 V668" class="line s-line" />
+<path d="M220 668 H85 V687" class="line s-green" marker-end="url(#arr-green)" />
+<path d="M220 668 H220 V687" class="line s-line" marker-end="url(#arr-line)" />
+<path d="M220 668 H355 V687" class="line s-amber" marker-end="url(#arr-amber)" />
+<rect x="24" y="688" width="122" height="59" rx="7" class="f-greenbg s-border" />
+<text x="85.0" y="713" font-size="18" style="font-weight:700" text-anchor="middle" class="f-green">可發布</text>
+<text x="85.0" y="734" font-size="13" text-anchor="middle" class="f-muted">符合條件</text>
+<rect x="159" y="688" width="122" height="59" rx="7" class="f-surface s-border" />
+<text x="220.0" y="713" font-size="18" style="font-weight:700" text-anchor="middle" class="f-text">保留草稿</text>
+<text x="220.0" y="734" font-size="13" text-anchor="middle" class="f-muted">來源或引用問題</text>
+<rect x="294" y="688" width="122" height="59" rx="7" class="f-amberbg s-border" />
+<text x="355.0" y="713" font-size="18" style="font-weight:700" text-anchor="middle" class="f-amber">人工審查</text>
+<text x="355.0" y="734" font-size="13" text-anchor="middle" class="f-muted">需要人工判斷</text>
+</svg>

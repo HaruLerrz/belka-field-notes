@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="546" viewBox="0 0 440 546" role="img" aria-labelledby="title desc" lang="zh-Hant">
+<title id="title">Modly 2×2 四視圖排列</title><desc id="desc">正方形從中央等分。左上 Front，右上 Left（鼻尖向左），左下 Back，右下 Right（鼻尖向右）。四視同一高度、T-pose，側面手臂投影自然重疊。教學示意，實際輸入圖片應移除文字與格線。</desc>
+<style>svg {--canvas:#ffffff;--surface:#f6f8fa;--stroke:#8c959f;--border:#d0d7de;--text:#1f2328;--muted:#424a53;--line:#57606a;--green:#075e4b;--greenbg:#ddf4e8;--blue:#1856a3;--bluebg:#e8f1ff;--amber:#825000;--amberbg:#fff1cf;--bar:#64748b;--extra:#16825d;--figure:#dce4ec;--outline:#424a53; font-family:system-ui,-apple-system,"Microsoft JhengHei","PingFang TC","Noto Sans CJK TC",sans-serif;}
+@media (prefers-color-scheme: dark) { svg {--canvas:#161b22;--surface:#21262d;--stroke:#8b949e;--border:#484f58;--text:#f0f6fc;--muted:#c9d1d9;--line:#b1bac4;--green:#7ee2c0;--greenbg:#17392f;--blue:#a6c8ff;--bluebg:#22354e;--amber:#f7d58c;--amberbg:#3e3020;--bar:#73849a;--extra:#55c59b;--figure:#526579;--outline:#e1e7ee;} }
+.f-canvas {fill:var(--canvas);} .s-canvas {stroke:var(--canvas);}
+.f-surface {fill:var(--surface);} .s-surface {stroke:var(--surface);}
+.f-stroke {fill:var(--stroke);} .s-stroke {stroke:var(--stroke);}
+.f-border {fill:var(--border);} .s-border {stroke:var(--border);}
+.f-text {fill:var(--text);} .s-text {stroke:var(--text);}
+.f-muted {fill:var(--muted);} .s-muted {stroke:var(--muted);}
+.f-line {fill:var(--line);} .s-line {stroke:var(--line);}
+.f-green {fill:var(--green);} .s-green {stroke:var(--green);}
+.f-greenbg {fill:var(--greenbg);} .s-greenbg {stroke:var(--greenbg);}
+.f-blue {fill:var(--blue);} .s-blue {stroke:var(--blue);}
+.f-bluebg {fill:var(--bluebg);} .s-bluebg {stroke:var(--bluebg);}
+.f-amber {fill:var(--amber);} .s-amber {stroke:var(--amber);}
+.f-amberbg {fill:var(--amberbg);} .s-amberbg {stroke:var(--amberbg);}
+.f-bar {fill:var(--bar);} .s-bar {stroke:var(--bar);}
+.f-extra {fill:var(--extra);} .s-extra {stroke:var(--extra);}
+.f-figure {fill:var(--figure);} .s-figure {stroke:var(--figure);}
+.f-outline {fill:var(--outline);} .s-outline {stroke:var(--outline);}
+text {font-weight:400;} .line {fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;} .figure {stroke:var(--outline);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;fill:var(--figure);} .detail {fill:none;stroke:var(--outline);stroke-width:1.6;stroke-linecap:round;}</style>
+<defs><marker id="arr-line" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="f-line" d="M0 0 L8 4 L0 8 Z"/></marker><marker id="arr-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="f-blue" d="M0 0 L8 4 L0 8 Z"/></marker><marker id="arr-green" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="f-green" d="M0 0 L8 4 L0 8 Z"/></marker><marker id="arr-amber" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="f-amber" d="M0 0 L8 4 L0 8 Z"/></marker></defs>
+<rect x="0" y="0" width="440" height="546" rx="0" class="f-canvas" />
+<rect x="8" y="8" width="424" height="530" rx="12" class="f-canvas s-stroke" />
+<text x="24" y="37" font-size="23" style="font-weight:700" text-anchor="start" class="f-text">Modly｜2×2 四視圖</text>
+<text x="24" y="63" font-size="17" text-anchor="start" class="f-muted">物件自身左右・固定比例與姿勢</text>
+<rect x="24" y="82" width="392" height="392" rx="0" class="f-surface s-stroke" />
+<path d="M220 82 V474 M24 278 H416" class="line s-line" stroke-dasharray="4 5" />
+<text x="122" y="106" font-size="19" style="font-weight:700" text-anchor="middle" class="f-text">正面 Front</text>
+<path d="M35 246 H209" class="line s-line" stroke-dasharray="4 5" opacity=".45"/>
+<g transform="translate(122 117)">
+<path class="figure" d="M-7 25 L-7 30 L-16 33 L-65 34 L-75 32 L-79 36 L-77 44 L-65 43 L-19 43 L-17 69 L-20 84 L-15 120 L-23 125 L-23 129 L-5 129 L-2 91 L2 91 L5 129 L23 129 L23 125 L15 120 L20 84 L17 69 L19 43 L65 43 L77 44 L79 36 L75 32 L65 34 L16 33 L7 30 L7 25 Z"/><ellipse class="figure" cx="0" cy="14" rx="12" ry="14"/>
+<path class="detail" d="M-11 8 Q0 -1 10 8 M-5 13 h1 M4 13 h1 M-3 21 Q0 22 3 21 M-15 70 H15"/>
+</g>
+<text x="122" y="270" font-size="16" text-anchor="middle" class="f-muted">T-pose</text>
+<text x="318" y="106" font-size="19" style="font-weight:700" text-anchor="middle" class="f-text">左側 Left</text>
+<path d="M231 246 H405" class="line s-line" stroke-dasharray="4 5" opacity=".45"/>
+<g transform="translate(318 117)">
+<path class="figure" d="M-4 26 V31 Q-12 35 -12 48 L-8 70 L-10 85 L-7 120 L-17 125 L-17 129 L9 129 L9 121 L11 85 L13 70 L10 43 Q8 34 5 31 L5 25 Z"/><path class="figure" d="M-4 0 Q13 -1 12 17 L8 26 L-4 27 L-8 22 L-8 18 L-15 16 L-10 12 L-9 6 Q-8 2 -4 0 Z"/><ellipse class="figure" cx="1" cy="41" rx="8" ry="8"/><path class="detail" d="M-7 10 h1 M-8 19 h3 M4 9 q7 3 3 8 M-7 70 H10 M-2 88 V120"/>
+</g>
+<text x="318" y="270" font-size="16" style="font-weight:700" text-anchor="middle" class="f-blue">鼻尖朝左</text>
+<text x="122" y="302" font-size="19" style="font-weight:700" text-anchor="middle" class="f-text">背面 Back</text>
+<path d="M35 442 H209" class="line s-line" stroke-dasharray="4 5" opacity=".45"/>
+<g transform="translate(122 313)">
+<path class="figure" d="M-7 25 L-7 30 L-16 33 L-65 34 L-75 32 L-79 36 L-77 44 L-65 43 L-19 43 L-17 69 L-20 84 L-15 120 L-23 125 L-23 129 L-5 129 L-2 91 L2 91 L5 129 L23 129 L23 125 L15 120 L20 84 L17 69 L19 43 L65 43 L77 44 L79 36 L75 32 L65 34 L16 33 L7 30 L7 25 Z"/><ellipse class="figure" cx="0" cy="14" rx="12" ry="14"/>
+<path class="detail" d="M-11 9 Q0 -1 10 9 M-10 21 Q0 26 10 21 M0 33 V70 M-15 70 H15"/>
+</g>
+<text x="122" y="466" font-size="16" text-anchor="middle" class="f-muted">T-pose</text>
+<text x="318" y="302" font-size="19" style="font-weight:700" text-anchor="middle" class="f-text">右側 Right</text>
+<path d="M231 442 H405" class="line s-line" stroke-dasharray="4 5" opacity=".45"/>
+<g transform="translate(318 313)">
+<g transform="scale(-1 1)">
+<path class="figure" d="M-4 26 V31 Q-12 35 -12 48 L-8 70 L-10 85 L-7 120 L-17 125 L-17 129 L9 129 L9 121 L11 85 L13 70 L10 43 Q8 34 5 31 L5 25 Z"/><path class="figure" d="M-4 0 Q13 -1 12 17 L8 26 L-4 27 L-8 22 L-8 18 L-15 16 L-10 12 L-9 6 Q-8 2 -4 0 Z"/><ellipse class="figure" cx="1" cy="41" rx="8" ry="8"/><path class="detail" d="M-7 10 h1 M-8 19 h3 M4 9 q7 3 3 8 M-7 70 H10 M-2 88 V120"/>
+</g>
+</g>
+<text x="318" y="466" font-size="16" style="font-weight:700" text-anchor="middle" class="f-blue">鼻尖朝右</text>
+<text x="220" y="501" font-size="17" style="font-weight:700" text-anchor="middle" class="f-text">四格等分、主體完整入格、等高</text>
+<text x="220" y="527" font-size="16" text-anchor="middle" class="f-muted">教學示意｜實際輸入請移除文字與格線</text>
+</svg>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="404" viewBox="0 0 440 404" role="img" aria-labelledby="title desc" lang="zh-Hant">
+<title id="title">重設券的使用時機：歷史額度試算</title><desc id="desc">以 Plus 週額度為 1，三階段基本容量 26；重設券在 Plus、Pro 100、Pro 200 使用分別增加 1、5、20，總計 27、31、46。假設升級完整刷新、每階段充分使用、券可以保留且適用新方案、不計自然刷新。Pro 200 與 Plus 相差 19 份。</desc>
+<style>svg {--canvas:#ffffff;--surface:#f6f8fa;--stroke:#8c959f;--border:#d0d7de;--text:#1f2328;--muted:#424a53;--line:#57606a;--green:#075e4b;--greenbg:#ddf4e8;--blue:#1856a3;--bluebg:#e8f1ff;--amber:#825000;--amberbg:#fff1cf;--bar:#64748b;--extra:#16825d;--figure:#dce4ec;--outline:#424a53; font-family:system-ui,-apple-system,"Microsoft JhengHei","PingFang TC","Noto Sans CJK TC",sans-serif;}
+@media (prefers-color-scheme: dark) { svg {--canvas:#161b22;--surface:#21262d;--stroke:#8b949e;--border:#484f58;--text:#f0f6fc;--muted:#c9d1d9;--line:#b1bac4;--green:#7ee2c0;--greenbg:#17392f;--blue:#a6c8ff;--bluebg:#22354e;--amber:#f7d58c;--amberbg:#3e3020;--bar:#73849a;--extra:#55c59b;--figure:#526579;--outline:#e1e7ee;} }
+.f-canvas {fill:var(--canvas);} .s-canvas {stroke:var(--canvas);}
+.f-surface {fill:var(--surface);} .s-surface {stroke:var(--surface);}
+.f-stroke {fill:var(--stroke);} .s-stroke {stroke:var(--stroke);}
+.f-border {fill:var(--border);} .s-border {stroke:var(--border);}
+.f-text {fill:var(--text);} .s-text {stroke:var(--text);}
+.f-muted {fill:var(--muted);} .s-muted {stroke:var(--muted);}
+.f-line {fill:var(--line);} .s-line {stroke:var(--line);}
+.f-green {fill:var(--green);} .s-green {stroke:var(--green);}
+.f-greenbg {fill:var(--greenbg);} .s-greenbg {stroke:var(--greenbg);}
+.f-blue {fill:var(--blue);} .s-blue {stroke:var(--blue);}
+.f-bluebg {fill:var(--bluebg);} .s-bluebg {stroke:var(--bluebg);}
+.f-amber {fill:var(--amber);} .s-amber {stroke:var(--amber);}
+.f-amberbg {fill:var(--amberbg);} .s-amberbg {stroke:var(--amberbg);}
+.f-bar {fill:var(--bar);} .s-bar {stroke:var(--bar);}
+.f-extra {fill:var(--extra);} .s-extra {stroke:var(--extra);}
+.f-figure {fill:var(--figure);} .s-figure {stroke:var(--figure);}
+.f-outline {fill:var(--outline);} .s-outline {stroke:var(--outline);}
+text {font-weight:400;} .line {fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;} .figure {stroke:var(--outline);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;fill:var(--figure);} .detail {fill:none;stroke:var(--outline);stroke-width:1.6;stroke-linecap:round;}</style>
+<defs><marker id="arr-line" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="f-line" d="M0 0 L8 4 L0 8 Z"/></marker><marker id="arr-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="f-blue" d="M0 0 L8 4 L0 8 Z"/></marker><marker id="arr-green" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="f-green" d="M0 0 L8 4 L0 8 Z"/></marker><marker id="arr-amber" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="f-amber" d="M0 0 L8 4 L0 8 Z"/></marker></defs>
+<rect x="0" y="0" width="440" height="404" rx="0" class="f-canvas" />
+<rect x="8" y="8" width="424" height="388" rx="12" class="f-canvas s-stroke" />
+<text x="24" y="37" font-size="23" style="font-weight:700" text-anchor="start" class="f-text">同一枚重設券，三種使用時機</text>
+<text x="24" y="63" font-size="17" text-anchor="start" class="f-muted">歷史比例 1：5：20｜以 Plus 週額度為單位</text>
+<text x="24" y="91" font-size="20" style="font-weight:700" text-anchor="start" class="f-text">Plus</text>
+<text x="416" y="91" font-size="23" style="font-weight:700" text-anchor="end" class="f-text">27</text>
+<rect x="24" y="103" width="198.95652173913044" height="25" rx="0" class="f-bar" />
+<rect x="222.95652173913044" y="103" width="7.6521739130434785" height="25" rx="0" class="f-extra" />
+<text x="24" y="148" font-size="17" text-anchor="start" class="f-muted">26 ＋ 1</text>
+<text x="24" y="169" font-size="20" style="font-weight:700" text-anchor="start" class="f-text">Pro 100</text>
+<text x="416" y="169" font-size="23" style="font-weight:700" text-anchor="end" class="f-text">31</text>
+<rect x="24" y="181" width="198.95652173913044" height="25" rx="0" class="f-bar" />
+<rect x="222.95652173913044" y="181" width="38.26086956521739" height="25" rx="0" class="f-extra" />
+<text x="24" y="226" font-size="17" text-anchor="start" class="f-muted">26 ＋ 5</text>
+<text x="24" y="247" font-size="20" style="font-weight:700" text-anchor="start" class="f-text">Pro 200</text>
+<text x="416" y="247" font-size="23" style="font-weight:700" text-anchor="end" class="f-text">46</text>
+<rect x="24" y="259" width="198.95652173913044" height="25" rx="0" class="f-bar" />
+<rect x="222.95652173913044" y="259" width="153.04347826086956" height="25" rx="0" class="f-extra" />
+<text x="24" y="304" font-size="17" text-anchor="start" class="f-muted">26 ＋ 20</text>
+<rect x="24" y="323" width="13" height="13" rx="2" class="f-bar" />
+<text x="45" y="335" font-size="16" text-anchor="start" class="f-muted">三階段基本容量 26</text>
+<rect x="245" y="323" width="13" height="13" rx="2" class="f-extra" />
+<text x="266" y="335" font-size="16" text-anchor="start" class="f-muted">重設額外容量</text>
+<text x="24" y="366" font-size="19" style="font-weight:700" text-anchor="start" class="f-green">留到 Pro 200：比 Plus 多 19 份週額度</text>
+<text x="24" y="388" font-size="16" text-anchor="start" class="f-muted">條件式試算；詳細假設見正文。</text>
+</svg>

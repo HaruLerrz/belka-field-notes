@@ -44,36 +44,30 @@ Article builder
 
 ## Pipeline View
 
-```text
-request
-        ↓
-query planning / claim normalization
-        ↓
-source discovery
-        ↓
-source normalization / source map
-        ↓
-final AI draft
-        ↓
-Markdown / metadata / source references
-        ↓
-source validation / publication decision
+```mermaid
+flowchart TB
+    request["Request：待查說法與補充資料"]
+    planner["Query planning / claim normalization"]
+    submitted["投稿 URL 正規化"]
+    discovery["Source discovery"]
+    sources["Source normalization / source map"]
+    writer["Final AI draft"]
+    builder["Markdown / metadata / source references"]
+    validate["Source validation"]
+    decision["Publication decision"]
+    request --> planner --> discovery --> sources
+    request --> submitted --> sources
+    sources --> writer --> builder --> validate --> decision
 ```
 
 ## State Flow
 
-```text
-received
-        ↓
-queued
-        ↓
-planning
-        ↓
-researching
-        ↓
-draft
-        ↓
-published / needs_review / insufficient_sources
+```mermaid
+flowchart TB
+    received --> queued --> planning --> researching --> draft
+    draft --> published
+    draft --> needs_review
+    draft --> insufficient_sources
 ```
 
 公開版只保留概念模型，正式站的實際狀態名稱與內部資料表不在公開範圍內。

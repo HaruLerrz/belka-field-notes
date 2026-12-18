@@ -48,6 +48,25 @@
 
 Node.js 會依照 `userId` 讀取該玩家目前的 `lastStatus`，再把玩家指令、隱藏的系統 prompt、遊戲規則與固定狀態格式包成完整請求送往模型。
 
+```mermaid
+sequenceDiagram
+    participant U as 玩家瀏覽器
+    participant N as Node.js 後端
+    participant S as 伺服器狀態儲存
+    participant M as AI Model API
+    U->>N: userId、行動指令
+    N->>S: 依 userId 讀取狀態
+    S-->>N: 該玩家的 lastStatus
+    Note over N: 組裝當次 prompt 與固定輸出格式
+    N->>M: 該玩家的完整請求
+    M-->>N: 故事與結構化新狀態
+    Note over N: 解析回覆
+    N->>S: 依原 userId 保存新狀態
+    N-->>U: 格式化故事與狀態
+```
+
+*單一玩家的一次回合；下方程式範例對應同一個請求。*
+
 ```js
 // simplified request / state flow
 
@@ -112,6 +131,10 @@ status={
 近期模型平台增加歷史訊息數量限制與跨對話 memory 開關後，我也立即將這些設定加入目前版本，進一步降低平台端既有上下文干擾本地 `lastStatus` 的可能性。
 
 ### Current State Ownership and Memory Control
+
+![玩家 A 與 B 各自依 userId 讀取 lastStatus、組裝請求、獨立呼叫同一模型 API，再解析回覆、寫回各自的狀態及更新各自瀏覽器。](assets/player-context-isolation.svg)
+
+*兩條路徑代表同一後端及模型服務內各自的請求與回傳關係。每個回合都使用該玩家自己的狀態；規則模板可以共用。*
 
 目前的設計原則是：
 

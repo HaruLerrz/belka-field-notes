@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="526" viewBox="0 0 440 526" role="img" aria-labelledby="title desc" lang="zh-Hant">
+<title id="title">Codex 專案名稱的雙 SQLite 儲存</title><desc id="desc">同一個本機專案在 state_5.sqlite projects 表的後端 ID 與 .codex-global-state.sqlite settings 內的 local-projects JSON 本機 ID 不同。分別核對兩個 ID，僅更新兩處 name；原有 rootPaths 和 chatGptBacking 雲端關聯維持不變。</desc>
+<style>svg {--canvas:#ffffff;--surface:#f6f8fa;--stroke:#8c959f;--border:#d0d7de;--text:#1f2328;--muted:#424a53;--line:#57606a;--green:#075e4b;--greenbg:#ddf4e8;--blue:#1856a3;--bluebg:#e8f1ff;--amber:#825000;--amberbg:#fff1cf;--bar:#64748b;--extra:#16825d;--figure:#dce4ec;--outline:#424a53; font-family:system-ui,-apple-system,"Microsoft JhengHei","PingFang TC","Noto Sans CJK TC",sans-serif;}
+@media (prefers-color-scheme: dark) { svg {--canvas:#161b22;--surface:#21262d;--stroke:#8b949e;--border:#484f58;--text:#f0f6fc;--muted:#c9d1d9;--line:#b1bac4;--green:#7ee2c0;--greenbg:#17392f;--blue:#a6c8ff;--bluebg:#22354e;--amber:#f7d58c;--amberbg:#3e3020;--bar:#73849a;--extra:#55c59b;--figure:#526579;--outline:#e1e7ee;} }
+.f-canvas {fill:var(--canvas);} .s-canvas {stroke:var(--canvas);}
+.f-surface {fill:var(--surface);} .s-surface {stroke:var(--surface);}
+.f-stroke {fill:var(--stroke);} .s-stroke {stroke:var(--stroke);}
+.f-border {fill:var(--border);} .s-border {stroke:var(--border);}
+.f-text {fill:var(--text);} .s-text {stroke:var(--text);}
+.f-muted {fill:var(--muted);} .s-muted {stroke:var(--muted);}
+.f-line {fill:var(--line);} .s-line {stroke:var(--line);}
+.f-green {fill:var(--green);} .s-green {stroke:var(--green);}
+.f-greenbg {fill:var(--greenbg);} .s-greenbg {stroke:var(--greenbg);}
+.f-blue {fill:var(--blue);} .s-blue {stroke:var(--blue);}
+.f-bluebg {fill:var(--bluebg);} .s-bluebg {stroke:var(--bluebg);}
+.f-amber {fill:var(--amber);} .s-amber {stroke:var(--amber);}
+.f-amberbg {fill:var(--amberbg);} .s-amberbg {stroke:var(--amberbg);}
+.f-bar {fill:var(--bar);} .s-bar {stroke:var(--bar);}
+.f-extra {fill:var(--extra);} .s-extra {stroke:var(--extra);}
+.f-figure {fill:var(--figure);} .s-figure {stroke:var(--figure);}
+.f-outline {fill:var(--outline);} .s-outline {stroke:var(--outline);}
+text {font-weight:400;} .line {fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;} .figure {stroke:var(--outline);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;fill:var(--figure);} .detail {fill:none;stroke:var(--outline);stroke-width:1.6;stroke-linecap:round;}</style>
+<defs><marker id="arr-line" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="f-line" d="M0 0 L8 4 L0 8 Z"/></marker><marker id="arr-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="f-blue" d="M0 0 L8 4 L0 8 Z"/></marker><marker id="arr-green" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="f-green" d="M0 0 L8 4 L0 8 Z"/></marker><marker id="arr-amber" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="f-amber" d="M0 0 L8 4 L0 8 Z"/></marker></defs>
+<rect x="0" y="0" width="440" height="526" rx="0" class="f-canvas" />
+<rect x="8" y="8" width="424" height="510" rx="12" class="f-canvas s-stroke" />
+<text x="24" y="37" font-size="23" style="font-weight:700" text-anchor="start" class="f-text">同一個專案，兩份名稱紀錄</text>
+<text x="24" y="63" font-size="17" text-anchor="start" class="f-muted">兩份 SQLite 的專案識別碼可以不同</text>
+<rect x="24" y="81" width="392" height="45" rx="7" class="f-surface s-border" />
+<text x="220.0" y="109.5" font-size="19" style="font-weight:700" text-anchor="middle" class="f-text">本機專案／已核對的工作目錄</text>
+<path d="M220 126 V138 H118 V153" class="line s-line" marker-end="url(#arr-line)" />
+<path d="M220 138 H322 V153" class="line s-line" marker-end="url(#arr-line)" />
+<rect x="24" y="154" width="188" height="285" rx="8" class="f-surface s-stroke" />
+<rect x="228" y="154" width="188" height="285" rx="8" class="f-surface s-stroke" />
+<text x="36" y="180" font-size="19" style="font-weight:700" text-anchor="start" class="f-text">後端資料庫</text>
+<text x="36" y="207" font-size="17" style="font-weight:700" text-anchor="start" class="f-muted">state_5.sqlite</text>
+<text x="36" y="248" font-size="17" text-anchor="start" class="f-muted">projects 資料表</text>
+<text x="36" y="273" font-size="18" style="font-weight:700" text-anchor="start" class="f-text">後端 ID</text>
+<text x="240" y="180" font-size="19" style="font-weight:700" text-anchor="start" class="f-text">桌面資料庫</text>
+<text x="240" y="204" font-size="16" style="font-weight:700" text-anchor="start" class="f-muted">.codex-global-</text>
+<text x="240" y="224" font-size="16" style="font-weight:700" text-anchor="start" class="f-muted">state.sqlite</text>
+<text x="240" y="248" font-size="16" text-anchor="start" class="f-muted">settings 資料表</text>
+<text x="240" y="268" font-size="14" text-anchor="start" class="f-muted">global / local-projects</text>
+<text x="240" y="292" font-size="18" style="font-weight:700" text-anchor="start" class="f-text">本機 ID</text>
+<rect x="36" y="304" width="164" height="44" rx="6" class="f-bluebg s-blue" />
+<text x="118" y="332" font-size="20" style="font-weight:700" text-anchor="middle" class="f-blue">name</text>
+<rect x="240" y="304" width="164" height="44" rx="6" class="f-greenbg s-green" />
+<text x="322" y="332" font-size="20" style="font-weight:700" text-anchor="middle" class="f-green">name</text>
+<text x="240" y="372" font-size="16" style="font-weight:700" text-anchor="start" class="f-text">同一 JSON 保留：</text>
+<text x="240" y="394" font-size="16" text-anchor="start" class="f-muted">rootPaths</text>
+<text x="240" y="416" font-size="16" text-anchor="start" class="f-muted">chatGptBacking</text>
+<text x="220" y="464" font-size="22" style="font-weight:700" text-anchor="middle" class="f-green">只更新兩處 name</text>
+<text x="220" y="490" font-size="16" text-anchor="middle" class="f-muted">修復前核對兩個 ID，備份兩份資料庫</text>
+<text x="220" y="511" font-size="16" text-anchor="middle" class="f-muted">保留工作目錄及原有雲端關聯</text>
+</svg>

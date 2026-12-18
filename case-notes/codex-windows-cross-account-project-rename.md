@@ -59,6 +59,8 @@ WHERE scope = 'global' AND key = 'local-projects';
 
 ### 2. 確定修復的最小範圍
 
+![同一個本機專案對應 state_5.sqlite 的 projects 資料列與 .codex-global-state.sqlite 的 local-projects JSON，兩個識別碼可以不同；僅修改兩處 name，保留工作目錄及雲端關聯。](assets/codex-project-name-repair/dual-sqlite-name-storage.svg)
+
 兩份資料庫中，對應同一個專案的識別碼不同。只改後端資料庫的早期工具曾因舊名稱多一個空格而停止。最終改用已查明的兩個 ID 與工作目錄核對目標，將修復範圍縮小到兩個名稱值。
 
 | 層次 | 修正位置 |

@@ -49,23 +49,9 @@
 
 ## System Flow
 
-```text
-公開投稿／輸入待查說法
-        ↓
-AI query planner：整理口語問題，產生搜尋 query
-        ↓
-投稿 URL 正規化與外部搜尋
-        ↓
-來源去重、清理與 source map 建立
-        ↓
-AI final writer：依受控來源集合產生查證草稿
-        ↓
-Article builder：整理 Markdown、metadata 與 source references
-        ↓
-來源驗證與發布判斷
-        ↓
-公開文章／草稿／需要人工檢查
-```
+![議題溯源查證流程：同一投稿的搜尋來源與投稿 URL 匯整至 source map，AI 產生草稿，系統整理文章、驗證來源，再依發布條件發布、保留草稿或人工審查。](assets/issue-trace-system-flow.svg)
+
+*公開版概念流程。資料歸屬、發布狀態與技術細節請見 [Architecture](docs/architecture.md) 與 [Source Workflow](docs/source-workflow.md)。*
 
 ## Docs
 

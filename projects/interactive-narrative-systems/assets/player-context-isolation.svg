@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="774" viewBox="0 0 440 774" role="img" aria-labelledby="title desc" lang="zh-Hant">
+<title id="title">AI 敘事系統：玩家狀態與請求隔離</title><desc id="desc">兩位玩家在同一 Node.js 後端及模型服務中各自處理回合。A 和 B 以各自 userId 讀取 lastStatus，建立各自 fullPrompt，分別呼叫同一模型 API，再解析各自回覆、寫回對應 lastStatus 及呈現給對應玩家。</desc>
+<style>svg {--canvas:#ffffff;--surface:#f6f8fa;--stroke:#8c959f;--border:#d0d7de;--text:#1f2328;--muted:#424a53;--line:#57606a;--green:#075e4b;--greenbg:#ddf4e8;--blue:#1856a3;--bluebg:#e8f1ff;--amber:#825000;--amberbg:#fff1cf;--bar:#64748b;--extra:#16825d;--figure:#dce4ec;--outline:#424a53; font-family:system-ui,-apple-system,"Microsoft JhengHei","PingFang TC","Noto Sans CJK TC",sans-serif;}
+@media (prefers-color-scheme: dark) { svg {--canvas:#161b22;--surface:#21262d;--stroke:#8b949e;--border:#484f58;--text:#f0f6fc;--muted:#c9d1d9;--line:#b1bac4;--green:#7ee2c0;--greenbg:#17392f;--blue:#a6c8ff;--bluebg:#22354e;--amber:#f7d58c;--amberbg:#3e3020;--bar:#73849a;--extra:#55c59b;--figure:#526579;--outline:#e1e7ee;} }
+.f-canvas {fill:var(--canvas);} .s-canvas {stroke:var(--canvas);}
+.f-surface {fill:var(--surface);} .s-surface {stroke:var(--surface);}
+.f-stroke {fill:var(--stroke);} .s-stroke {stroke:var(--stroke);}
+.f-border {fill:var(--border);} .s-border {stroke:var(--border);}
+.f-text {fill:var(--text);} .s-text {stroke:var(--text);}
+.f-muted {fill:var(--muted);} .s-muted {stroke:var(--muted);}
+.f-line {fill:var(--line);} .s-line {stroke:var(--line);}
+.f-green {fill:var(--green);} .s-green {stroke:var(--green);}
+.f-greenbg {fill:var(--greenbg);} .s-greenbg {stroke:var(--greenbg);}
+.f-blue {fill:var(--blue);} .s-blue {stroke:var(--blue);}
+.f-bluebg {fill:var(--bluebg);} .s-bluebg {stroke:var(--bluebg);}
+.f-amber {fill:var(--amber);} .s-amber {stroke:var(--amber);}
+.f-amberbg {fill:var(--amberbg);} .s-amberbg {stroke:var(--amberbg);}
+.f-bar {fill:var(--bar);} .s-bar {stroke:var(--bar);}
+.f-extra {fill:var(--extra);} .s-extra {stroke:var(--extra);}
+.f-figure {fill:var(--figure);} .s-figure {stroke:var(--figure);}
+.f-outline {fill:var(--outline);} .s-outline {stroke:var(--outline);}
+text {font-weight:400;} .line {fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;} .figure {stroke:var(--outline);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;fill:var(--figure);} .detail {fill:none;stroke:var(--outline);stroke-width:1.6;stroke-linecap:round;}</style>
+<defs><marker id="arr-line" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="f-line" d="M0 0 L8 4 L0 8 Z"/></marker><marker id="arr-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="f-blue" d="M0 0 L8 4 L0 8 Z"/></marker><marker id="arr-green" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="f-green" d="M0 0 L8 4 L0 8 Z"/></marker><marker id="arr-amber" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="f-amber" d="M0 0 L8 4 L0 8 Z"/></marker></defs>
+<rect x="0" y="0" width="440" height="774" rx="0" class="f-canvas" />
+<rect x="8" y="8" width="424" height="758" rx="12" class="f-canvas s-stroke" />
+<text x="24" y="37" font-size="23" style="font-weight:700" text-anchor="start" class="f-text">玩家狀態與請求隔離</text>
+<text x="24" y="63" font-size="17" text-anchor="start" class="f-muted">共用後端與模型服務，各回合獨立處理</text>
+<rect x="16" y="166" width="408" height="210" rx="10" class="f-surface s-stroke" />
+<rect x="16" y="401" width="408" height="112" rx="10" class="f-canvas s-stroke" />
+<rect x="16" y="538" width="408" height="126" rx="10" class="f-surface s-stroke" />
+<text x="220" y="188" font-size="17" style="font-weight:700" text-anchor="middle" class="f-text">Node.js 後端</text>
+<text x="220" y="207" font-size="16" text-anchor="middle" class="f-muted">組裝請求</text>
+<text x="220" y="425" font-size="16" style="font-weight:700" text-anchor="middle" class="f-text">共用 AI Model API</text>
+<text x="220" y="560" font-size="17" style="font-weight:700" text-anchor="middle" class="f-text">Node.js 後端</text>
+<text x="220" y="579" font-size="16" text-anchor="middle" class="f-muted">解析與保存</text>
+<rect x="24" y="82" width="188" height="58" rx="7" class="f-bluebg s-border" />
+<text x="118.0" y="107" font-size="18" style="font-weight:700" text-anchor="middle" class="f-blue">玩家 A｜瀏覽器</text>
+<text x="118.0" y="128" font-size="16" text-anchor="middle" class="f-muted">userId A ＋行動</text>
+<path d="M118 140 V218" class="line s-blue" marker-end="url(#arr-blue)" />
+<rect x="24" y="219" width="188" height="55" rx="7" class="f-canvas s-border" />
+<text x="118.0" y="244" font-size="18" style="font-weight:700" text-anchor="middle" class="f-blue">讀取狀態 A</text>
+<text x="118.0" y="265" font-size="16" text-anchor="middle" class="f-muted">lastStatus[A]</text>
+<path d="M118 274 V290" class="line s-blue" marker-end="url(#arr-blue)" />
+<rect x="24" y="291" width="188" height="61" rx="7" class="f-bluebg s-border" />
+<text x="118.0" y="316" font-size="18" style="font-weight:700" text-anchor="middle" class="f-blue">當次請求 A</text>
+<text x="118.0" y="337" font-size="16" text-anchor="middle" class="f-muted">規則＋輸入＋狀態</text>
+<path d="M118 352 V445" class="line s-blue" marker-end="url(#arr-blue)" />
+<rect x="24" y="446" width="188" height="52" rx="7" class="f-bluebg s-border" />
+<text x="118.0" y="471" font-size="18" style="font-weight:700" text-anchor="middle" class="f-blue">獨立呼叫 A</text>
+<text x="118.0" y="492" font-size="16" text-anchor="middle" class="f-muted">回覆 A</text>
+<path d="M118 498 V591" class="line s-blue" marker-end="url(#arr-blue)" />
+<rect x="24" y="592" width="188" height="57" rx="7" class="f-canvas s-border" />
+<text x="118.0" y="617" font-size="18" style="font-weight:700" text-anchor="middle" class="f-blue">解析回覆 A</text>
+<text x="118.0" y="638" font-size="15" text-anchor="middle" class="f-muted">寫回 lastStatus[A]</text>
+<path d="M118 649 V688" class="line s-blue" marker-end="url(#arr-blue)" />
+<rect x="24" y="689" width="188" height="61" rx="7" class="f-bluebg s-border" />
+<text x="118.0" y="714" font-size="18" style="font-weight:700" text-anchor="middle" class="f-blue">回到玩家 A</text>
+<text x="118.0" y="735" font-size="16" text-anchor="middle" class="f-muted">故事＋新狀態</text>
+<rect x="228" y="82" width="188" height="58" rx="7" class="f-greenbg s-border" />
+<text x="322.0" y="107" font-size="18" style="font-weight:700" text-anchor="middle" class="f-green">玩家 B｜瀏覽器</text>
+<text x="322.0" y="128" font-size="16" text-anchor="middle" class="f-muted">userId B ＋行動</text>
+<path d="M322 140 V218" class="line s-green" marker-end="url(#arr-green)" />
+<rect x="228" y="219" width="188" height="55" rx="7" class="f-canvas s-border" />
+<text x="322.0" y="244" font-size="18" style="font-weight:700" text-anchor="middle" class="f-green">讀取狀態 B</text>
+<text x="322.0" y="265" font-size="16" text-anchor="middle" class="f-muted">lastStatus[B]</text>
+<path d="M322 274 V290" class="line s-green" marker-end="url(#arr-green)" />
+<rect x="228" y="291" width="188" height="61" rx="7" class="f-greenbg s-border" />
+<text x="322.0" y="316" font-size="18" style="font-weight:700" text-anchor="middle" class="f-green">當次請求 B</text>
+<text x="322.0" y="337" font-size="16" text-anchor="middle" class="f-muted">規則＋輸入＋狀態</text>
+<path d="M322 352 V445" class="line s-green" marker-end="url(#arr-green)" />
+<rect x="228" y="446" width="188" height="52" rx="7" class="f-greenbg s-border" />
+<text x="322.0" y="471" font-size="18" style="font-weight:700" text-anchor="middle" class="f-green">獨立呼叫 B</text>
+<text x="322.0" y="492" font-size="16" text-anchor="middle" class="f-muted">回覆 B</text>
+<path d="M322 498 V591" class="line s-green" marker-end="url(#arr-green)" />
+<rect x="228" y="592" width="188" height="57" rx="7" class="f-canvas s-border" />
+<text x="322.0" y="617" font-size="18" style="font-weight:700" text-anchor="middle" class="f-green">解析回覆 B</text>
+<text x="322.0" y="638" font-size="15" text-anchor="middle" class="f-muted">寫回 lastStatus[B]</text>
+<path d="M322 649 V688" class="line s-green" marker-end="url(#arr-green)" />
+<rect x="228" y="689" width="188" height="61" rx="7" class="f-greenbg s-border" />
+<text x="322.0" y="714" font-size="18" style="font-weight:700" text-anchor="middle" class="f-green">回到玩家 B</text>
+<text x="322.0" y="735" font-size="16" text-anchor="middle" class="f-muted">故事＋新狀態</text>
+</svg>
