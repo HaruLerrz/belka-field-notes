@@ -1,6 +1,6 @@
 # Validation and Known Limitations
 
-## Current Status — v1.3.3
+## Current Status — v1.3.4
 
 截至 2026-12-18（Asia/Taipei），以下按實際瀏覽器資料、離線檢查與未確認事項區分：
 
@@ -11,7 +11,7 @@
 | 模型層 Token | v1.3.1 真實請求 HTTP 400，去識別原文確認為 `No active workspace found for the current account.`。v1.3.3 以此回應離線重播，驗證明確診斷及停止後續查詢。限制適用於該次帳戶／端點，替代來源及平台整體支援情況未知。 |
 | 推理強度與模型成本分配 | 尚無足以驗證各推理強度、模型層 Token 及逐次成本關係的明細。分類比例、絕對 Credits、Token 及額度窗口應分開解讀。 |
 | 歷史方案／額度重設 | 已取得的方案與額度窗口屬當前快照；未取得可確認的歷史事件。 |
-| v1.3.3 正式入庫版 | 語法及全部四組離線測試通過；尚未重新進行 Firefox／Tampermonkey 實機匯出。 |
+| v1.3.4（面板最小化） | 語法及全部四組離線測試通過，新 DOM 情境驗證收合、還原及查詢狀態保留。尚未進行新版 Firefox／Tampermonkey 實機匯出。 |
 
 一般操作與現行限制見 [README.md](README.md)。以下保留按版本及時間整理的驗證紀錄。
 
@@ -177,6 +177,12 @@ Linux 容器、Node.js v22.16.0，執行：
 | v1.3.3 | `d86557d02f620a756a5602e08497c92fb19d11fd` |
 
 Node.js v24.24.0 下，三版均通過 Userscript／檢查工具語法檢查及 `test.js`、`test-dom.js`、`test-raw.js`、`test-compat.js`。此結果驗證入庫內容及離線行為，並不構成新版 Firefox 實機或 API 可用性證明。
+
+## v1.3.4 — 面板最小化
+
+基準 commit：`10354aa5ba5b864c2f407a3e994f8f69ca7b8f82`（2026-12-18，Asia/Taipei）。右上角原生按鈕可將左下角面板收合為單一「展開用量匯出」按鈕。查詢中收合時顯示讀取中提示，重新展開可使用取消按鈕；日期、查詢狀態、結果及欄位診斷均由原面板保留。重新整理頁面時預設展開。查詢、診斷、隱私過濾及匯出格式維持 v1.3.3 行為。
+
+Node.js v24.24.0：六份 JavaScript 語法檢查及 `node test.js`、`node test-dom.js`、`node test-raw.js`、`node test-compat.js` 全數通過。DOM 測試新增閒置／讀取中的最小化與還原、日期保留、查詢途中可實際取消、完成提示、診斷解鎖狀態與收合操作無額外請求等斷言。此為離線模擬，執行環境缺少可用 Chromium／Firefox 瀏覽器執行檔，實際面板畫面及 Firefox／Tampermonkey 操作待確認。
 
 ## 後續查核條件
 

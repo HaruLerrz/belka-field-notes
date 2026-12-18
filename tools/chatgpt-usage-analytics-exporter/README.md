@@ -2,7 +2,7 @@
 
 這是一支 Firefox／Tampermonkey Userscript，透過 ChatGPT 網頁使用的非公開 API 匯出每日用量、Token、分類統計與當前額度快照，產生 JSON 或 CSV，供本機整理與分析。
 
-目前版本：**v1.3.3**。每日彙總與分類比例已有實際 Firefox 匯出紀錄；模型層 Token 曾因伺服器找不到目前帳戶的有效工作區而無法取得。本版已透過離線重播驗證此錯誤的處理，實際瀏覽器驗證進度及各版本證據見 [VALIDATION.md](VALIDATION.md)。
+目前版本：**v1.3.4**。每日彙總與分類比例已有實際 Firefox 匯出紀錄；模型層 Token 曾因伺服器找不到目前帳戶的有效工作區而無法取得。v1.3.3 已透過離線重播驗證此錯誤的處理；v1.3.4 新增面板最小化。實際瀏覽器驗證進度及各版本證據見 [VALIDATION.md](VALIDATION.md)。
 
 ## Purpose
 
@@ -14,6 +14,7 @@
 2. 首次安裝可新建 Userscript，貼入 [`chatgpt-usage-analytics-exporter.user.js`](chatgpt-usage-analytics-exporter.user.js) 的完整內容並儲存，或使用 Tampermonkey 匯入檔案。更新時直接在原腳本編輯器全文替換，確認只有最新版啟用。
 3. 開啟 [ChatGPT Usage Analytics](https://chatgpt.com/settings/usage?tab=analytics) 並重新整理。
 4. 在左下角選擇「最近 45 天」、「自訂日期範圍」或「全部可查歷史」，再點擊「全分類 JSON」或「分類明細 CSV」。預設為最近 45 天，自訂日期包含起訖兩日；可使用「取消」中止查詢。
+5. 點擊面板右上角「最小化」，將左下角面板收為「展開用量匯出」按鈕；再次點擊即可還原。收合不影響正在執行的請求、已選日期或匯出結果；讀取中仍可展開取消。頁面重新整理後預設展開。
 
 「全部可查歷史」從 2022-11-30 起查詢至當日，僅代表請求範圍，實際歷史保留期間取決於來源。每次最多 3,001 天，以最多 30 天為一段查詢；全歷史模式需要較多請求，建議依需求縮小範圍。
 
@@ -48,6 +49,8 @@ JSON 保留各來源及診斷結構；CSV 為長格式，每列記錄一項來�
 ```
 
 v1.3.3 將此固定訊息標記為 `workspace_unavailable_current_account`，保留 HTTP 狀態及安全訊息，停止模型端點的後續分段查詢；其他來源照常處理。此證據只確認該次請求的工作區限制，無法單憑它確定訂閱方案、工作區條件或平台整體的支援情形。未取得的模型明細不可當作零 Token。
+
+帳戶或工作區條件改變後，若要確認模型 Token 來源是否恢復，可選擇自訂日期（例如起訖皆為今天），執行一次「全分類 JSON」，檢查 `diagnostics.source_coverage.model_token_details` 的 `source_status`、`probe_results` 與 `model_token_evidence`。若狀態仍為 `workspace_unavailable_current_account`，代表此次仍有工作區限制；若為 `model_token_records_observed`，則核對明細的模型與 Token 指標。HTTP 200 但沒有可確認的明細仍不足以建立模型消耗統計。
 
 模型端點的其他 HTTP 400 若無明確診斷，仍保留為未確認的探測失敗；只有伺服器明示拒絕 `group_by` 時，模型端點才會以相同日期、移除該參數再試一次。單日探測最多兩次請求；辨識到上述工作區錯誤時不進行相容性變體。非模型來源遇到長區段 HTTP 400 時，每個來源至多進行一次單日探測及一次縮半流程，避免無限拆分。HTTP 401／429 中止整體查詢；每日來源遇到 HTTP 403 時停止該來源。本工具不發現或猜測其他端點，也不變更帳戶或工作區。
 
@@ -86,7 +89,7 @@ node inspect-evidence.js "existing_PRIVATE_RAW.json" "prior-evidence.json"
 
 ## Files and Validation
 
-* [`chatgpt-usage-analytics-exporter.user.js`](chatgpt-usage-analytics-exporter.user.js)：v1.3.3 Userscript。
+* [`chatgpt-usage-analytics-exporter.user.js`](chatgpt-usage-analytics-exporter.user.js)：v1.3.4 Userscript。
 * [`inspect-evidence.js`](inspect-evidence.js)：離線檢查私人 JSON／HAR，產生經欄位過濾的證據摘要。
 * [`test.js`](test.js)、[`test-dom.js`](test-dom.js)、[`test-raw.js`](test-raw.js)、[`test-compat.js`](test-compat.js)：合成 API、面板、原始回應、相容性及隱私回歸測試。
 * [`VALIDATION.md`](VALIDATION.md)：各版本的實測、離線驗證與已知限制。

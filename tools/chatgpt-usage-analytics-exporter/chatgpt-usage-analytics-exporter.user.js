@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT Usage Analytics Exporter（繁體中文）
 // @namespace    https://haruz.art/
-// @version      1.3.3
+// @version      1.3.4
 // @description  依自訂日期或全部歷史匯出 ChatGPT 用量分析、Token、Credits、工具活動及額度資訊（JSON/CSV）。
 // @author       Haruz & ChatGPT
 // @match        https://chatgpt.com/settings/usage*
@@ -787,6 +787,11 @@
     setTimeout(() => URL.revokeObjectURL(url), 15000);
   }
   let panel;
+  let panelHeader;
+  let panelTitle;
+  let panelBody;
+  let minimizeButton;
+  let minimized = false;
   let status;
   let rangeSelect;
   let customRow;
@@ -801,7 +806,19 @@
     download(JSON.stringify(raw, null, 2) + '\n', `ChatGPT_Usage_PRIVATE_RAW${error ? '_PARTIAL' : ''}_${stamp(new Date())}.json`, 'application/json;charset=utf-8');
   }
   let working = false;
-  function setStatus(message) { if (status) status.textContent = message; }
+  function syncPanelState() {
+    panelBody.style.display = minimized ? 'none' : 'block';
+    panelTitle.style.display = minimized ? 'none' : 'block';
+    panelHeader.style.marginBottom = minimized ? '0' : '7px';
+    panel.style.padding = minimized ? '4px' : '10px 12px';
+    minimizeButton.textContent = minimized ? (working ? '展開用量匯出（讀取中）' : '展開用量匯出') : '最小化';
+    minimizeButton.setAttribute('aria-expanded', String(!minimized));
+    minimizeButton.title = minimized ? (status?.textContent || '展開用量匯出面板') : '最小化用量匯出面板';
+  }
+  function setStatus(message) {
+    if (status) status.textContent = message;
+    if (minimized && minimizeButton) minimizeButton.title = message;
+  }
   async function exportReport(format) {
     if (working) return;
     if (format === 'raw' && !window.confirm('原始 JSON 可能含帳戶識別碼或其他敏感資料，僅供本機分析。不要直接上傳或分享。確定匯出？')) return;
@@ -810,7 +827,8 @@
     working = true;
     cancelled = false;
     abortController = new AbortController();
-    for (const b of panel.querySelectorAll('button')) b.disabled = b !== cancelButton;
+    for (const b of panelBody.querySelectorAll('button')) b.disabled = b !== cancelButton;
+    syncPanelState();
     cancelButton.disabled = false;
     rangeSelect.disabled = true;
     startInput.disabled = true;
@@ -838,7 +856,8 @@
       rawCapture = null;
       working = false;
       abortController = null;
-      for (const b of panel.querySelectorAll('button')) b.disabled = false;
+      for (const b of panelBody.querySelectorAll('button')) b.disabled = false;
+      syncPanelState();
       cancelButton.disabled = true;
       diagnosticButton.disabled = !lastDiagnostic;
       rangeSelect.disabled = false;
@@ -860,9 +879,22 @@
     panel = document.createElement('div');
     panel.id = 'haruz-usage-exporter';
     panel.style.cssText = 'position:fixed;bottom:12px;left:14px;z-index:2147483640;background:#fff;color:#222;padding:10px 12px;border:1px solid #ccc;border-radius:11px;box-shadow:0 4px 18px #0003;font-family:system-ui,sans-serif;font-size:12px;max-width:360px;';
-    const title = document.createElement('div');
-    title.textContent = '用量全分類匯出';
-    title.style.cssText = 'font-weight:650;margin-bottom:7px;';
+    panelHeader = document.createElement('div');
+    panelHeader.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;';
+    panelTitle = document.createElement('div');
+    panelTitle.textContent = '用量全分類匯出';
+    panelTitle.style.cssText = 'font-weight:650;';
+    minimizeButton = document.createElement('button');
+    minimizeButton.type = 'button';
+    minimizeButton.style.cssText = 'flex:0 0 auto;min-height:28px;padding:4px 8px;border-radius:6px;background:#fff;color:#222;border:1px solid #777;font-size:12px;cursor:pointer;';
+    minimizeButton.setAttribute('aria-controls', 'haruz-usage-exporter-body');
+    minimizeButton.addEventListener('click', () => {
+      minimized = !minimized;
+      syncPanelState();
+    });
+    panelHeader.append(panelTitle, minimizeButton);
+    panelBody = document.createElement('div');
+    panelBody.id = 'haruz-usage-exporter-body';
     const rangeLabel = document.createElement('label');
     rangeLabel.textContent = '查詢日期範圍： ';
     rangeLabel.style.cssText = 'display:flex;align-items:center;gap:5px;margin-bottom:7px;';
@@ -932,7 +964,9 @@
     status.setAttribute('aria-live', 'polite');
     status.textContent = '僅按下按鈕時取得資料；空白日期不等於零用量。';
     status.style.cssText = 'color:#666;margin-top:7px;font-size:11px;line-height:1.45;';
-    panel.append(title, rangeLabel, customRow, buttons, status);
+    panelBody.append(rangeLabel, customRow, buttons, status);
+    panel.append(panelHeader, panelBody);
+    syncPanelState();
     document.body.appendChild(panel);
   }
   if (document.body) mount();
