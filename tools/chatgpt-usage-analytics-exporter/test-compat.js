@@ -18,6 +18,21 @@ function harness(modelApi,otherApi){
   assert.equal(unknown.calls.filter(p=>p.includes(model)).length,1);
   assert.equal(c.source_status,'probe_failed_unverified');assert.equal(c.confirmed_unsupported,false);assert.equal(c.unattempted_chunks,3);
   assert.ok(!JSON.stringify(r).includes(secret));assert.equal(c.probe_results[0].error_diagnostic.unrecognized_code_redacted,true);
+  // 2026-12-18 實機確認的固定訊息；不可誤判全平台不支援，不複製帳戶欄位。
+  const workspace=harness(()=>res(400,{detail:'No active workspace found for the current account.',account_id:secret}));
+  r=await workspace.collect();c=r.diagnostics.source_coverage.model_token_details;
+  assert.equal(c.source_status,'workspace_unavailable_current_account');
+  assert.equal(c.confirmed_unsupported,false);assert.equal(c.probe_results[0].failure_reason,'no_active_workspace');
+  assert.equal(c.probe_results[0].error_diagnostic.error_code,null);
+  assert.equal(c.probe_results[0].error_diagnostic.no_active_workspace,true);
+  assert.equal(c.probe_results[0].error_diagnostic.error_message,'No active workspace found for the current account.');
+  assert.equal(workspace.calls.filter(p=>p.includes(model)).length,1);assert.equal(c.unattempted_chunks,3);
+  assert.ok(!JSON.stringify(r).includes(secret));
+  const audited=examine({responses:[{path:'/backend-api/wham/usage/'+model,http_status:400,body:{detail:'No active workspace found for the current account.',account_id:secret}}]});
+  assert.equal(audited.requests[0].error_diagnostic.no_active_workspace,true);assert.ok(!JSON.stringify(audited).includes(secret));
+  const workspaceAndParam=harness(()=>res(400,{detail:'No active workspace found for the current account.',error:{code:'unknown_parameter',param:'group_by'}}));
+  r=await workspaceAndParam.collect();assert.equal(workspaceAndParam.calls.filter(p=>p.includes(model)).length,1);
+  assert.equal(r.diagnostics.source_coverage.model_token_details.source_status,'workspace_unavailable_current_account');
   const recovered=harness(u=>u.searchParams.has('group_by')?res(400,{error:{code:'unknown_parameter',param:'group_by',message:'Unknown parameter: group_by'}}):res(200,{data:[{date:u.searchParams.get('start_date'),models:[{model:'gpt-test',reasoning_effort:'high',input_tokens:12,output_tokens:4}]}]}));
   r=await recovered.collect();c=r.diagnostics.source_coverage.model_token_details;
   assert.equal(c.source_status,'model_token_records_observed');assert.equal(c.model_token_evidence.model_token_rows,3);

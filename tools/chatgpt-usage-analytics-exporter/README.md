@@ -10,7 +10,7 @@
 
 ## Files
 
-* [`chatgpt-usage-analytics-exporter.user.js`](chatgpt-usage-analytics-exporter.user.js)：v1.3.2 原始碼。
+* [`chatgpt-usage-analytics-exporter.user.js`](chatgpt-usage-analytics-exporter.user.js)：v1.3.3 原始碼。
 * [`VALIDATION.md`](VALIDATION.md)：各版本實測結果、資料語意與已知限制。
 * [`test.js`](test.js)、[`test-dom.js`](test-dom.js)、[`test-raw.js`](test-raw.js)：Node.js 合成 API、面板互動及原始回應測試。
 
@@ -81,7 +81,7 @@ node inspect-evidence.js "既有_PRIVATE_RAW.json" "prior-evidence.json"
 3. 分別執行 `node inspect-evidence.js "chatgpt.har" "chatgpt-evidence.json"`、`node inspect-evidence.js "codex.har" "codex-evidence.json"`。可回傳兩份經檢查的 evidence JSON，而不是 HAR。若有未知端點被遮罩，人工只提供已確認不含識別碼的固定路徑與非敏感參數名稱、資料欄位名稱；切勿提供 Headers、Cookie、Authorization、原始 HAR 或帳號識別資訊。
 4. 啟用最新版；自訂 2026-10-01 至 2026-11-30，點「原始 JSON（私人）」後點「欄位診斷 JSON」。只回傳檢查後的 FIELD_DIAGNOSTIC JSON。若出現模型明細，另核對原始資料的日期、筆數、計量單位與普通匯出是否一致。若官方無該端點，僅代表本次操作未觀察到，不能推定平台永遠不提供。
 
-新增 `node test-compat.js` 驗證相容性與隱私過濾；前述舊版回歸測試仍適用。2026-12-18 16:29 的 v1.3.1 實際欄位診斷已確認錯誤回應為有效 JSON，但錯誤訊息經隱私遮罩，完整本文仍須本機核對。現階段不能宣告問題已解決。v1.3.2 將最近 45 天選項文字簡化，其查詢行為與 v1.3.1 一致。
+新增 `node test-compat.js` 驗證相容性與隱私過濾；前述舊版回歸測試仍適用。2026-12-18 16:29 的 v1.3.1 實際回應經使用者提供去識別錯誤本文後確認為 `No active workspace found for the current account.`。v1.3.3 會保留此固定訊息、將來源標示為 `workspace_unavailable_current_account`，並停止該來源後續查詢；其他來源照常處理。此為當次帳戶／端點的工作區限制，不能據以判定整個平台不支援模型明細，也不能推定所有個人帳戶的行為。官方頁面替代來源仍待合法 Network 證據確認。v1.3.2 已簡化最近 45 天選項文字。
 
 ## Privacy and Maintenance
 

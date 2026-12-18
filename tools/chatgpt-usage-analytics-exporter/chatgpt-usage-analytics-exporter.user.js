@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT Usage Analytics Exporter（繁體中文）
 // @namespace    https://haruz.art/
-// @version      1.3.2
+// @version      1.3.3
 // @description  依自訂日期或全部歷史匯出 ChatGPT 用量分析、Token、Credits、工具活動及額度資訊（JSON/CSV）。
 // @author       Haruz & ChatGPT
 // @match        https://chatgpt.com/settings/usage*
@@ -456,7 +456,7 @@
   }
   function safeError(body) {
     const candidates=[body?.error,body?.detail,body].flatMap(x=>Array.isArray(x)?x.slice(0,20):[x]).filter(x=>x!=null);
-    let code=null, code_redacted=false, message_present=false, group_by_rejected=false;
+    let code=null, code_redacted=false, message_present=false, group_by_rejected=false, no_active_workspace=false;
     const messages=new Set();
     const explicitCodes=new Set(['unknown_parameter','unsupported_parameter','unrecognized_parameter','extra_forbidden']);
     for (const x of candidates) {
@@ -469,7 +469,9 @@
       if (typeof msg==='string' && msg.length) {
         message_present=true;
         // 只辨認完整固定句型，不轉載任何自由文字或被回顯的參數值。
-        if (/^(?:unknown|unrecognized|unsupported|unexpected) (?:query )?parameter[: ]+['"]?group_by['"]?\.?$/i.test(msg.trim()) ||
+        if (msg.trim()==='No active workspace found for the current account.') {
+          no_active_workspace=true; messages.add('No active workspace found for the current account.');
+        } else if (/^(?:unknown|unrecognized|unsupported|unexpected) (?:query )?parameter[: ]+['"]?group_by['"]?\.?$/i.test(msg.trim()) ||
           (isGroup && val==='extra_forbidden' && /^extra inputs are not permitted\.?$/i.test(msg.trim()))) {
           group_by_rejected=true; messages.add('伺服器明示 group_by 為不接受的參數。');
         } else if (/^(?:bad request|invalid request|validation error|forbidden|unauthorized|not found|rate limit exceeded)\.?$/i.test(msg.trim())) {
@@ -479,7 +481,7 @@
       if (isGroup && explicitCodes.has(val)) group_by_rejected=true;
     }
     if (group_by_rejected) messages.add('結構化代碼或固定訊息明示 group_by 不接受。');
-    return {error_code:code,unrecognized_code_redacted:code_redacted,message_present,error_message:[...messages].join('；')||null,group_by_rejected,explicitly_unsupported:UNSUPPORTED_CODES.has(code)};
+    return {error_code:code,unrecognized_code_redacted:code_redacted,message_present,error_message:[...messages].join('；')||null,group_by_rejected,no_active_workspace,explicitly_unsupported:UNSUPPORTED_CODES.has(code)};
   }
   const TOKEN_FIELDS = new Set([...METRIC_NAMES].filter(k=>k.endsWith('_tokens')||k==='token_count'));
   function responseShape(body) {
@@ -629,19 +631,20 @@
             break;
           }catch(e){
             if(cancelled)throw e;
-            state.probe_results.push({request:safeRequest(path),outcome:'probe_failed',failure_reason:e.httpStatus?'http_error':e.message.startsWith('BAD_SHAPE')?'unexpected_response_shape':'network_or_parse_error',http_status:e.httpStatus??requestDiagnostics.at(-1)?.http_status??null,error_diagnostic:e.diagnostic??null});
+            state.probe_results.push({request:safeRequest(path),outcome:'probe_failed',failure_reason:e.httpStatus===400&&e.diagnostic?.no_active_workspace?'no_active_workspace':e.httpStatus?'http_error':e.message.startsWith('BAD_SHAPE')?'unexpected_response_shape':'network_or_parse_error',http_status:e.httpStatus??requestDiagnostics.at(-1)?.http_status??null,error_diagnostic:e.diagnostic??null});
             if([401,403,429].includes(e.httpStatus)){
               if(e.httpStatus!==403){
                 state.source_status='probe_failed_unverified';
                 state.unattempted_segments=chunks.map(c=>({...c,reason:'認證或限流；停止全部查詢'}));
                 sourceCoverage[name]=coverage(state,range.start,range.exclusive);throw e;
               }
-            }else if(variant===0&&e.httpStatus===400&&e.diagnostic?.group_by_rejected&&!e.diagnostic?.explicitly_unsupported){
+            }else if(variant===0&&e.httpStatus===400&&e.diagnostic?.group_by_rejected&&!e.diagnostic?.explicitly_unsupported&&!e.diagnostic?.no_active_workspace){
               omitGroupBy=true;continue;
             }
-            state.source_status=e.httpStatus===403?'access_denied':e.diagnostic?.explicitly_unsupported?'explicitly_unsupported':'probe_failed_unverified';
-            state.unattempted_segments=chunks.map(c=>({...c,reason:'單日相容性探測失敗；尚未查詢此區段'}));
-            errors.push(`${name}: ${e.message}；整個要求範圍尚未取得`);
+            state.source_status=e.httpStatus===403?'access_denied':e.httpStatus===400&&e.diagnostic?.no_active_workspace?'workspace_unavailable_current_account':e.diagnostic?.explicitly_unsupported?'explicitly_unsupported':'probe_failed_unverified';
+            const workspaceBlocked=state.source_status==='workspace_unavailable_current_account';
+            state.unattempted_segments=chunks.map(c=>({...c,reason:workspaceBlocked?'伺服器未找到目前帳戶的有效工作區；尚未查詢此區段':'單日相容性探測失敗；尚未查詢此區段'}));
+            errors.push(`${name}: ${e.message}${workspaceBlocked?'；目前帳戶無有效工作區':''}；整個要求範圍尚未取得`);
             break;
           }
         }
@@ -663,7 +666,8 @@
             state.unattempted_segments.push(...chunks.slice(i+1).map(c=>({...c,reason:'取消、認證或限流；停止全部查詢'})));
             sourceCoverage[name]=coverage(state,range.start,range.exclusive);throw e;
           }
-          if (e.httpStatus === 403 || (e.httpStatus===400 && (name==='model_token_details' || fallbackUsed))) {
+          if (e.httpStatus === 403 || (e.httpStatus===400 && (name==='model_token_details' || fallbackUsed || e.diagnostic?.no_active_workspace))) {
+            if(e.httpStatus===400&&e.diagnostic?.no_active_workspace)state.source_status='workspace_unavailable_current_account';
             state.failed_segments.push({ ...chunk, error: e.message });
             state.unattempted_segments.push(...chunks.slice(i + 1).map((c) => ({ ...c, reason: `此來源 HTTP ${e.httpStatus}，已停止後續分段` })));
             errors.push(`${name}: ${e.message}；其餘區段未查詢`);
