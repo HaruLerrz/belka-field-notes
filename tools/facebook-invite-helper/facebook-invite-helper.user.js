@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Facebook 一鍵邀請助手（保守版）
 // @namespace    https://haruz.art/
-// @version      2026-08-08-01
+// @version      2026-12-18-01
 // @description  在 Facebook 反應名單／按讚名單彈窗中，手動啟動後，慢速批次點擊目前已載入的「邀請」按鈕。不自動捲動。
 // @match        https://www.facebook.com/*
 // @grant        none
@@ -76,20 +76,14 @@
     return rect.width > 0 && rect.height > 0;
   }
 
-  function getArea(el) {
-    const r = el.getBoundingClientRect();
-    return Math.max(0, r.width) * Math.max(0, r.height);
-  }
-
   function getText(el) {
     return normText(el.innerText || el.textContent || el.getAttribute('aria-label') || '');
   }
 
   function isDisabled(el) {
     if (!el) return true;
-    if (el.disabled) return true;
-    if (el.getAttribute('aria-disabled') === 'true') return true;
-    if (el.closest('[aria-disabled="true"]')) return true;
+    if (el.disabled || el.matches(':disabled, [disabled]')) return true;
+    if (el.closest('[aria-disabled="true"], [aria-hidden="true"], [inert]')) return true;
     return false;
   }
 
@@ -160,7 +154,8 @@ function pickMainDialog() {
   function getClickableButtonsInDialog(dialog) {
     if (!dialog) return [];
     const sel = 'button, div[role="button"], a[role="button"]';
-    return Array.from(dialog.querySelectorAll(sel)).filter(isVisible);
+    return Array.from(dialog.querySelectorAll(sel))
+      .filter(el => el.closest('[role="dialog"]') === dialog && isVisible(el));
   }
 
   function getInviteButtons(dialog) {
@@ -203,16 +198,6 @@ function pickMainDialog() {
   function setStatus(text) {
     if (refs?.status) {
       refs.status.textContent = text;
-    }
-
-    if (refs?.compactState) {
-      if (running) {
-        refs.compactState.textContent = '邀請中';
-      } else if (scrolling) {
-        refs.compactState.textContent = '捲動中';
-      } else {
-        refs.compactState.textContent = '待命';
-      }
     }
   }
 
@@ -336,6 +321,10 @@ function pickMainDialog() {
       setStatus('正在純粹捲到底：只捲動名單，不會按任何「邀請」按鈕。');
 
       while (!stopScrollRequested) {
+        if (rounds >= 240) {
+          setStatus('捲動已達安全輪數上限並停止；目前可能已到底，或 Facebook 沒有繼續載入。');
+          break;
+        }
         rounds += 1;
 
         scroller.scrollTop = scroller.scrollHeight;
@@ -364,11 +353,6 @@ function pickMainDialog() {
           setStatus('已捲到底。這個功能只負責捲動，沒有執行任何邀請。');
           break;
         }
-
-        if (rounds >= 240) {
-          setStatus('捲動已達安全輪數上限並停止；目前可能已到底，或 Facebook 沒有繼續載入。');
-          break;
-        }
       }
 
       if (stopScrollRequested) {
@@ -384,15 +368,34 @@ function pickMainDialog() {
     }
   }
 
-  async function clickInviteButton(btn) {
-    btn.dataset.tmInviteHelperProcessed = '1';
+  function canContinueBatch(dialog) {
+    if (stopRequested) return false;
+    const blockMsg = findBlockingMessage();
+    if (blockMsg) {
+      setStatus(`已自動停止：偵測到「${blockMsg}」`);
+      return false;
+    }
+    if (!isVisible(dialog) || pickMainDialog() !== dialog) {
+      setStatus('原彈窗已關閉或變更，已停止。');
+      return false;
+    }
+    return true;
+  }
+
+  async function clickInviteButton(dialog, btn) {
     try {
       btn.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'auto' });
     } catch {}
     await sleep(randInt(120, 260));
 
-    // 偏向使用原生 click，避免送出過多事件
+    // 等待期間可能停止、換窗或重繪名單，點擊前再核對一次。
+    if (!canContinueBatch(dialog)) return false;
+    if (!getInviteButtons(dialog).includes(btn)) {
+      setStatus('邀請按鈕已失效，已停止。');
+      return false;
+    }
     btn.click();
+    btn.dataset.tmInviteHelperProcessed = '1';
     return true;
   }
 
@@ -417,32 +420,18 @@ function pickMainDialog() {
       skippedAlready = countAlreadyInvited(firstDialog);
       setStatus(`準備開始。這批最多 ${currentCfg.batchLimit} 人，不自動捲動。`);
 
-      while (!stopRequested && clicked < currentCfg.batchLimit) {
-        const blockMsg = findBlockingMessage();
-        if (blockMsg) {
-          setStatus(`已自動停止：偵測到「${blockMsg}」`);
-          break;
-        }
-
-        const dialog = pickMainDialog();
-        if (!dialog) {
-          setStatus('彈窗已關閉，已停止。');
-          break;
-        }
-
-        const inviteButtons = getInviteButtons(dialog);
+      while (clicked < currentCfg.batchLimit && canContinueBatch(firstDialog)) {
+        const inviteButtons = getInviteButtons(firstDialog);
         if (!inviteButtons.length) {
           setStatus(`本批完成：已點 ${clicked} 人；目前畫面可見「已邀請」約 ${skippedAlready} 人；沒有更多已載入的「邀請」按鈕。`);
           break;
         }
 
-        const btn = inviteButtons[0];
-        const ok = await clickInviteButton(btn);
+        const ok = await clickInviteButton(firstDialog, inviteButtons[0]);
+        if (!ok) break;
 
-        if (ok) {
-          clicked += 1;
-          setStatus(`進行中：已點 ${clicked}/${currentCfg.batchLimit}，延遲中……`);
-        }
+        clicked += 1;
+        setStatus(`進行中：已點 ${clicked}/${currentCfg.batchLimit}，延遲中……`);
 
         const delay = randInt(currentCfg.minDelay, currentCfg.maxDelay);
         await sleep(delay);
@@ -704,9 +693,5 @@ function pickMainDialog() {
     refs.maxDelay.addEventListener('change', () => getCurrentCfgFromUI());
   }
 
-  function boot() {
-    createUI();
-  }
-
-  boot();
+  createUI();
 })();

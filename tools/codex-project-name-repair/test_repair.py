@@ -1,6 +1,5 @@
 import contextlib
 import io
-import json
 from pathlib import Path
 import sqlite3
 import tempfile
@@ -41,6 +40,55 @@ class RepairTests(unittest.TestCase):
         backup=self.apply();self.sql(r.BACKEND,"UPDATE projects SET name='Later' WHERE id='backend-b'")
         snap,bi,li,names=r.undo_plan(self.home,backup);r.apply_names(self.home,snap,bi,li,*names)
         self.assertEqual(r.inspect(self.home).raw,self.raw);self.assertEqual(r.inspect(self.home).backend['backend-b'],'Later')
+    def test_cli_undo_long_names_from_v010(self):
+        self.sql(r.BACKEND, "UPDATE projects SET name=? WHERE id='backend-a'", ('舊'*121,))
+        raw = self.raw.replace('Old desktop', '桌面'*110)
+        self.sql(r.RENDERER, "UPDATE settings SET value=? WHERE key='local-projects'", (raw,))
+        original = r.inspect(self.home)
+        with patch.object(r, 'VERSION', '0.1.0'):
+            backup = self.apply('新'*120)
+        with patch('sys.argv', ['repair', '--codex-home', str(self.home), '--undo', str(backup)]), \
+                patch('builtins.input', return_value='APPLY'), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(r.main(), 0)
+        self.assertEqual(r.inspect(self.home), original)
+        self.assertEqual(len(list(self.home.glob('project-name-repair-*'))), 2)
+    def test_undo_blank_and_control_names(self):
+        self.sql(r.BACKEND, "UPDATE projects SET name='' WHERE id='backend-a'")
+        raw = self.raw.replace('Old desktop', r' \t\n')
+        self.sql(r.RENDERER, "UPDATE settings SET value=? WHERE key='local-projects'", (raw,))
+        backup = self.apply('New')
+        snap, bi, li, names = r.undo_plan(self.home, backup)
+        with self.assertRaises(r.RepairError):
+            r.apply_names(self.home, r.inspect(self.home), bi, li, *names)
+        redo = r.apply_names(self.home, snap, bi, li, *names)
+        self.assertEqual(r.pair(r.inspect(self.home), bi, li), ('', ' \t\n'))
+        self.assertEqual(r.pair(r.inspect(redo), bi, li), ('New', 'New'))
+    def test_undo_cannot_change_targets_or_names(self):
+        backup = self.apply('New')
+        snap, bi, li, names = r.undo_plan(self.home, backup)
+        with self.assertRaises(r.RepairError):
+            r.apply_names(self.home, snap, 'backend-b', li, *names)
+        with self.assertRaises(r.RepairError):
+            r.apply_names(self.home, snap, bi, li, 'Other', names[1])
+        self.assertEqual(r.pair(r.inspect(self.home), bi, li), ('New', 'New'))
+        self.assertEqual(len(list(self.home.glob('project-name-repair-*'))), 1)
+    def test_undo_stale_preview(self):
+        backup = self.apply('New')
+        snap, bi, li, names = r.undo_plan(self.home, backup)
+        self.sql(r.BACKEND, "UPDATE projects SET name='Later' WHERE id='backend-b'")
+        with self.assertRaises(r.RepairError):
+            r.apply_names(self.home, snap, bi, li, *names)
+        self.assertEqual(r.pair(r.inspect(self.home), bi, li), ('New', 'New'))
+    def test_undo_rechecks_backup_after_preview(self):
+        backup = self.apply('New')
+        snap, bi, li, names = r.undo_plan(self.home, backup)
+        manifest = backup / 'repair.json'
+        text = manifest.read_text(encoding='utf-8')
+        manifest.write_text(text.replace('Old desktop', 'Changed'), encoding='utf-8')
+        with self.assertRaises(r.RepairError):
+            r.apply_names(self.home, snap, bi, li, *names)
+        self.assertEqual(r.pair(r.inspect(self.home), bi, li), ('New', 'New'))
+        self.assertEqual(len(list(self.home.glob('project-name-repair-*'))), 1)
     def test_stale_snapshot(self):
         snap=r.inspect(self.home);self.sql(r.RENDERER,"UPDATE settings SET value=? WHERE key='local-projects'",(self.raw+' ',))
         with self.assertRaises(r.RepairError):r.apply_names(self.home,snap,'backend-a','local-a','New','New')
@@ -60,7 +108,7 @@ class RepairTests(unittest.TestCase):
             with self.assertRaises(r.RepairError):self.apply()
         self.assertEqual(r.inspect(self.home).raw,self.raw);self.assertEqual(r.inspect(self.home).backend['backend-a'],'Old backend')
     def test_invalid_name(self):
-        for name in ('','\n','x\x00','x'*121):
+        for name in ('','   ','\n','x\x00','x\x7f','x'*121):
             with self.assertRaises(r.RepairError):self.apply(name)
     def test_wal(self):
         for file in (r.BACKEND,r.RENDERER):self.sql(file,'PRAGMA journal_mode=WAL')

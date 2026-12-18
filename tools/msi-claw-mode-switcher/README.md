@@ -2,9 +2,9 @@
 
 一個針對 MSI Claw A1M 的小型 PowerShell GUI，用來切換 Windows 的 `ConvertibilityEnabled` 覆蓋值，在「傳統桌面視窗正常顯示」與「原廠裝置姿態自動判定」之間快速切換。
 
-目前版本：`v0.1.2`
+目前版本：`v0.1.3`
 
-實機測試環境：MSI Claw A1M、Windows 11 build 26220.8370。
+先前實機測試環境：MSI Claw A1M、Windows 11 build 26220.8370。
 
 ## Background
 
@@ -112,6 +112,11 @@ Debug 模式會把 `-DebugMode` 傳遞至提升權限後的主程式，保留管
 * 登錄與 Explorer 操作加入錯誤訊息視窗，模式名稱也改成「自動判定」，避免把刪除覆蓋值描述成固定寫入另一個模式。
 
 ## Version History
+
+### v0.1.3
+
+1. 桌面模式只在機碼不存在時建立機碼，保留其他登錄值。
+2. Debug 模式顯示錯誤後仍會開啟訊息視窗。啟動器回傳直接啟動的 PowerShell 結束代碼，另行提升權限的視窗保留供排錯。
 
 ### v0.1.2
 

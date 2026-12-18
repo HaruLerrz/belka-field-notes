@@ -16,8 +16,10 @@ function uniqueByUrl(sources) {
 }
 
 function choosePromptSources({ submitted = [], discovered = [], totalLimit = 8, submittedCap = 4 }) {
-  const submittedClean = uniqueByUrl(submitted).slice(0, submittedCap);
-  const remaining = Math.max(0, totalLimit - submittedClean.length);
+  if (!Number.isSafeInteger(totalLimit) || totalLimit <= 0) return [];
+  const cap = Number.isSafeInteger(submittedCap) ? Math.max(0, submittedCap) : 0;
+  const submittedClean = uniqueByUrl(submitted).slice(0, Math.min(cap, totalLimit));
+  const remaining = totalLimit - submittedClean.length;
 
   const submittedUrls = new Set(submittedClean.map(item => item.url));
   const discoveredClean = uniqueByUrl(discovered)
@@ -45,4 +47,4 @@ function normalizeUrl(input) {
   }
 }
 
-module.exports = { choosePromptSources };
+module.exports = { choosePromptSources, normalizeUrl };

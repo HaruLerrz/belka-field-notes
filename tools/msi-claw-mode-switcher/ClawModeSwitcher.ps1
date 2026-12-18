@@ -1,6 +1,6 @@
 ﻿# SPDX-License-Identifier: MIT
 # Copyright (c) 2026 HaruLerrz
-# MSI Claw Mode Switcher v0.1.2
+# MSI Claw Mode Switcher v0.1.3
 # Switches the Windows ConvertibilityEnabled override used in:
 # HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl
 
@@ -73,7 +73,7 @@ if (-not (Test-IsAdministrator)) {
         Start-ElevatedSelf
     } catch {
         if ($DebugMode) {
-            Write-Error $_
+            Write-Error -ErrorRecord $_ -ErrorAction Continue
         }
         [System.Windows.Forms.MessageBox]::Show(
             "需要系統管理員權限才能切換模式。`r`n`r`n$($_.Exception.Message)",
@@ -81,6 +81,7 @@ if (-not (Test-IsAdministrator)) {
             [System.Windows.Forms.MessageBoxButtons]::OK,
             [System.Windows.Forms.MessageBoxIcon]::Error
         ) | Out-Null
+        exit 1
     }
     exit
 }
@@ -148,7 +149,7 @@ function Show-OperationError {
     $message = "$Operation 失敗。`r`n`r`n$($ErrorRecord.Exception.Message)"
 
     if ($DebugMode) {
-        Write-Error $ErrorRecord
+        Write-Error -ErrorRecord $ErrorRecord -ErrorAction Continue
     }
 
     [System.Windows.Forms.MessageBox]::Show(
@@ -183,7 +184,10 @@ function Apply-DesktopMode {
     }
 
     try {
-        New-Item -Path $RegistryPath -Force | Out-Null
+        # New-Item -Force can replace an existing key and its other values.
+        if (-not (Test-Path -LiteralPath $RegistryPath)) {
+            New-Item -Path $RegistryPath | Out-Null
+        }
         New-ItemProperty -Path $RegistryPath -Name $ValueName -PropertyType DWord -Value 0 -Force | Out-Null
 
         if ($restartExplorerCheckBox.Checked) {
@@ -234,7 +238,7 @@ function Apply-TouchMode {
 }
 
 $form = New-Object System.Windows.Forms.Form
-$form.Text = "MSI Claw 模式切換器 v0.1.2"
+$form.Text = "MSI Claw 模式切換器 v0.1.3"
 $form.StartPosition = "CenterScreen"
 $form.ClientSize = New-Object System.Drawing.Size(560, 350)
 $form.MinimumSize = New-Object System.Drawing.Size(576, 389)

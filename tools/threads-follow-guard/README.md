@@ -2,7 +2,7 @@
 
 一支 Firefox／Tampermonkey Userscript，用來降低瀏覽 Threads 動態河道時誤觸「追蹤」按鈕的機會。預設需要在指定時間內再次點擊同一個按鈕確認，也可切換為隱藏追蹤控制或停用保護。
 
-目前版本為 `v0.2.0`。使用者已在 Threads 實際操作並回報目前未發現問題；本次收錄保留當時使用的完整原始碼。
+目前版本為 `v0.2.1`。確認只適用於原按鈕及當次手勢。
 
 ## Purpose
 
@@ -10,7 +10,7 @@ Threads 動態河道的追蹤按鈕容易在滑動、閱讀或切換操作時誤
 
 ## Files
 
-* [`threads-follow-guard.user.js`](threads-follow-guard.user.js)：目前使用的 v0.2.0 Userscript。
+* [`threads-follow-guard.user.js`](threads-follow-guard.user.js)：v0.2.1 Userscript。
 
 ## Installation
 
@@ -18,7 +18,7 @@ Threads 動態河道的追蹤按鈕容易在滑動、閱讀或切換操作時誤
 2. 新增 Userscript，貼入 `threads-follow-guard.user.js` 的完整內容並儲存。
 3. 開啟 Threads。預設使用二次點擊確認模式，可從 Tampermonkey 腳本選單切換模式。
 
-腳本設定的網址包含 `threads.com`、`www.threads.com`、`threads.net` 與 `www.threads.net`。本次實際使用回報主要來自 Firefox／Threads，未逐一確認所有網址與介面變體。
+腳本設定的網址包含 `threads.com`、`www.threads.com`、`threads.net` 與 `www.threads.net`。v0.2.0 的實際使用回報主要來自 Firefox／Threads，未逐一確認所有網址與介面變體。
 
 ## Modes and Controls
 
@@ -27,7 +27,7 @@ Threads 動態河道的追蹤按鈕容易在滑動、閱讀或切換操作時誤
 * 第一次點擊「追蹤」：攔截操作，在該按鈕顯示橘色外框，並於頁面底部顯示確認提示。
 * 再次點擊同一按鈕：兩次操作需至少相隔 0.5 秒，確認提示於 8 秒後逾時。
 * 第二次符合條件的實體點擊交由 Threads 原本的事件處理流程執行。
-* 按 Esc、點擊其他位置，或等候提示逾時，可取消這次確認。
+* 按 Esc、點擊其他位置、取消手勢、切離視窗或等候提示逾時，可取消這次確認。
 
 腳本也處理 Enter／Space 鍵觸發的追蹤操作，並在確認流程中檢查事件的 `isTrusted` 狀態。
 
@@ -37,7 +37,7 @@ Threads 動態河道的追蹤按鈕容易在滑動、閱讀或切換操作時誤
 
 ### 停用保護
 
-放行 Threads 原本的操作。三種模式透過 Tampermonkey 選單切換，設定由 `GM_setValue` 儲存；因此選擇「暫時停用保護」後，重新整理頁面仍會維持該模式，直到再次切換。
+放行 Threads 原本的操作。三種模式透過 Tampermonkey 選單切換，設定由 `GM_setValue` 儲存；因此選擇「停用保護（直到再次切換）」後，重新整理頁面仍會維持該模式，直到再次切換。
 
 在預設確認模式下，取消追蹤操作保留 Threads 原生的確認流程。
 
@@ -76,7 +76,7 @@ Threads 動態河道的追蹤按鈕容易在滑動、閱讀或切換操作時誤
 * Threads 的 DOM、按鈕文字、無障礙標籤及事件處理方式可能因改版而改變。
 * 腳本依賴目前可辨識的追蹤控制；特殊介面或未收錄的文字可能需要補充規則。
 * 隱藏模式會同時處理追蹤及已追蹤／取消追蹤按鈕；模式可從 Tampermonkey 選單切換。
-* 模式設定會保存到後續頁面載入，包括「暫時停用保護」。
+* 模式設定會保存到後續頁面載入，包括「停用保護（直到再次切換）」。
 
 ## Navigation
 

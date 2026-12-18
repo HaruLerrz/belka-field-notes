@@ -17,8 +17,6 @@ import time
 
 HERE = Path(__file__).resolve().parent
 LAUNCHER = HERE / "PY_animad_fs.py"
-if not LAUNCHER.is_file():
-    LAUNCHER = HERE / "repo-files" / "tools" / "animad-wsa-fullscreen" / "PY_animad_fs.py"
 
 # 只儲存已知階段名稱及明確標示的數值。
 STAGES = (

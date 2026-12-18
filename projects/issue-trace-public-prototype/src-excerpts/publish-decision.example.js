@@ -15,10 +15,12 @@ function decidePublication({
     };
   }
 
-  if (validSourceCount < minimumSourcesToPublish) {
+  if (!Number.isSafeInteger(validSourceCount) ||
+      !Number.isSafeInteger(minimumSourcesToPublish) || minimumSourcesToPublish < 1 ||
+      validSourceCount < minimumSourcesToPublish) {
     return {
       state: 'draft',
-      reason: 'Valid source count is below the publication threshold.'
+      reason: 'Source counts must be valid and meet the publication threshold.'
     };
   }
 

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Codex local display-name repair, v0.1.0. Python 3.8+; standard library only."""
+"""Codex local display-name repair, v0.1.1. Python 3.8+; standard library only."""
 import argparse
 from contextlib import closing, contextmanager
 from dataclasses import dataclass
@@ -11,8 +11,9 @@ import sqlite3
 import tempfile
 import time
 import sys
+from typing import Optional
 
-VERSION = '0.1.0'
+VERSION = '0.1.1'
 BACKEND = 'state_5.sqlite'
 RENDERER = '.codex-global-state.sqlite'
 
@@ -116,6 +117,7 @@ class Snapshot:
     backend: dict
     raw: str
     local: dict
+    undo_source: Optional[Path] = None
 
 
 def snapshot(db, writable=False):
@@ -173,8 +175,14 @@ def backup_database(source, dest):
 
 
 def apply_names(home, expected, backend_id, local_id, new_backend, new_local):
-    validate_name(new_backend)
-    validate_name(new_local)
+    if expected.undo_source is None:
+        validate_name(new_backend)
+        validate_name(new_local)
+    else:
+        # Only the exact pair from the verified backup may bypass new-name rules.
+        _, bi, li, before = undo_plan(home, expected.undo_source)
+        if (backend_id, local_id, new_backend, new_local) != (bi, li, *before):
+            raise RepairError('Undo targets or names differ from the backup.')
     old = pair(expected, backend_id, local_id)
     if old == (new_backend, new_local):
         return None
@@ -222,7 +230,7 @@ def undo_plan(home, directory):
     if directory.resolve().parent != home.resolve():
         raise RepairError('Select a repair backup inside the same Codex data directory.')
     manifest = parse_json((directory / 'repair.json').read_text(encoding='utf-8'))
-    if manifest.get('version') != VERSION:
+    if not isinstance(manifest, dict) or manifest.get('version') not in ('0.1.0', VERSION):
         raise RepairError('Unsupported repair manifest.')
     bi, li = manifest['backend_id'], manifest['local_id']
     saved, current = inspect(directory), inspect(home)
@@ -234,6 +242,7 @@ def undo_plan(home, directory):
     new_identity = dict(current.local[li]); new_identity.pop('name')
     if old_identity != new_identity:
         raise RepairError('Selected local project metadata changed; undo refused.')
+    current.undo_source = directory
     return current, bi, li, before
 
 
@@ -286,10 +295,9 @@ def main():
         name = input('新顯示名稱（Enter 結束）： ').strip()
         if not name:
             return 0
+        validate_name(name)
         names = (name, name)
     old = pair(snap, bi, li)
-    for name in names:
-        validate_name(name)
     print(f'後端：{bi!r}  {old[0]!r} -> {names[0]!r}')
     print(f'桌面：{li!r}  {old[1]!r} -> {names[1]!r}')
     print(f'工作目錄：{snap.local[li]["rootPaths"]!r}')

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Threads 追蹤防誤觸（Follow Guard）
 // @namespace    https://haruz.art/
-// @version      0.2.0
+// @version      0.2.1
 // @description  追蹤需再次親自點擊同一按鈕；8 秒逾時、Esc／點擊外部取消，支援隱藏模式；保留原生取消追蹤流程。
 // @author       Haruz & ChatGPT
 // @match        https://www.threads.com/*
@@ -44,10 +44,7 @@
 
   let mode = readMode();
   let pending = null;
-  let blockedGesture = null;
-  let approvedGesture = null;
-  let keyboardBlocked = false;
-  let keyboardApproved = null;
+  let gesture = null;
   let hideObserver = null;
   let hideRaf = 0;
   let hideStyle = null;
@@ -104,7 +101,7 @@
     const { target, host, timeout } = pending;
     pending = null;
     clearTimeout(timeout);
-    if (target.isConnected) target.removeAttribute(ARMED_ATTRIBUTE);
+    target.removeAttribute(ARMED_ATTRIBUTE);
     host.remove();
   }
 
@@ -127,98 +124,121 @@
       <small>8 秒內有效；按 Esc 或點擊其他位置取消。</small>
     </div>`;
     (document.body || document.documentElement).appendChild(host);
-    pending = { target, host, started: performance.now(), timeout: setTimeout(closeConfirm, DURATION_MS) };
+    pending = {
+      target, label: targetLabel(target), host, started: performance.now(),
+      timeout: setTimeout(cancelGesture, DURATION_MS),
+    };
+  }
+
+  // 動態名單可能重用同一個按鈕，帳號標籤變動時需重新確認。
+  function targetLabel(target) {
+    return [target.getAttribute('aria-label'), target.title, target.textContent].map(normalized).join('\n');
+  }
+
+  function sameTarget(state, target) {
+    return state && state.target === target && target.isConnected && state.label === targetLabel(target);
   }
 
   function samePending(target) {
-    return pending && pending.target === target && target.isConnected && actionKind(target) === 'follow';
+    return sameTarget(pending, target) && performance.now() - pending.started < DURATION_MS &&
+      actionKind(target) === 'follow';
   }
 
   function canConfirm(target) {
     return samePending(target) && performance.now() - pending.started >= MIN_SECOND_CLICK_MS;
   }
 
-  // 第一個手勢從 pointerdown 即攔截，避免網站在 mousedown 或 pointerdown 追蹤。
-  // 第二個手勢完全留給瀏覽器與 Threads：不呼叫 element.click()。
+  function clearGesture() {
+    if (gesture) clearTimeout(gesture.timeout);
+    gesture = null;
+  }
+
+  function cancelGesture() {
+    clearGesture();
+    closeConfirm();
+  }
+
+  // 第一次攔截，第二次只放行同一按鈕的可信任原生操作。
+  function startGesture(event, target) {
+    const approved = event.isTrusted && canConfirm(target);
+    if (approved) closeConfirm();
+    else if (!samePending(target)) openConfirm(target);
+    gesture = {
+      target, label: targetLabel(target), approved, pointerId: event.pointerId, key: event.key,
+      timeout: setTimeout(clearGesture, DURATION_MS),
+    };
+    if (!approved) consume(event);
+  }
+
   function startPointerGesture(event) {
-    if (event.button !== undefined && event.button !== 0) return;
-    if (mode === MODES.OFF) return;
-    const target = getAction(event);
-    if (!target) {
-      if (pending) closeConfirm();
-      return;
-    }
-    if (mode === MODES.HIDE) {
-      consume(event);
-      return;
-    }
-    if (actionKind(target) !== 'follow') {
-      if (pending) closeConfirm();
-      return;
-    }
-    // 開始新的實體手勢；舊手勢若因拖曳而未產生 click，不應影響新手勢。
-    blockedGesture = null;
-    approvedGesture = null;
-    if (canConfirm(target) && event.isTrusted) {
-      approvedGesture = target;
-      closeConfirm();
-      return;
-    }
-    if (!samePending(target)) openConfirm(target);
-    blockedGesture = target;
-    consume(event);
-  }
-
-  function handlePointerDown(event) { startPointerGesture(event); }
-  function handleMouseDown(event) {
-    if (mode === MODES.OFF) return;
-    if (blockedGesture) { consume(event); return; }
-    if (approvedGesture) return;
-    // 舊版瀏覽器或輔助輸入設備：若沒有 pointerdown，就在 mousedown 防護。
-    startPointerGesture(event);
-  }
-  function handlePointerUp(event) {
-    if (mode === MODES.HIDE && getAction(event)) { consume(event); return; }
-    if (blockedGesture) consume(event);
-  }
-  function handleMouseUp(event) {
-    if (mode === MODES.HIDE && getAction(event)) { consume(event); return; }
-    if (blockedGesture) {
-      const gesture = blockedGesture;
-      consume(event);
-      // 通常 click 緊接在 mouseup 之後；沒有 click 時避免狀態永久殘留。
-      setTimeout(() => { if (blockedGesture === gesture) blockedGesture = null; }, 200);
-    }
-  }
-
-  function handleClick(event) {
-    if (mode === MODES.OFF) return;
-    if (blockedGesture) {
-      blockedGesture = null;
-      consume(event);
-      return;
-    }
-    if (approvedGesture) {
-      approvedGesture = null;
-      // 第二次真正的滑鼠／觸控點擊原樣交給 Threads。
-      return;
-    }
+    if (mode === MODES.OFF || event.button !== 0) return;
+    clearGesture();
     const target = getAction(event);
     if (mode === MODES.HIDE) {
       if (target) consume(event);
       return;
     }
     if (!target || actionKind(target) !== 'follow') {
-      if (pending) closeConfirm();
+      closeConfirm();
       return;
     }
-    // 處理鍵盤原生 click，或沒有 pointerdown 的其他 click 來源。
-    if (keyboardApproved === target && event.isTrusted) {
-      keyboardApproved = null;
+    startGesture(event, target);
+  }
+
+  function handleMouseDown(event) {
+    // pointerdown 後的相容滑鼠事件沿用同一手勢；無 pointerdown 時獨立判斷。
+    if (gesture && gesture.pointerId !== undefined && sameTarget(gesture, getAction(event))) {
+      if (!gesture.approved) consume(event);
       return;
     }
-    keyboardApproved = null;
-    if (canConfirm(target) && event.isTrusted) {
+    startPointerGesture(event);
+  }
+
+  function finishGesture() {
+    // 有些拖曳或中斷只收到 up，給瀏覽器短暫時間送出原生 click。
+    clearTimeout(gesture.timeout);
+    gesture.released = true;
+    gesture.timeout = setTimeout(clearGesture, 400);
+  }
+
+  function handlePointerUp(event) {
+    const target = getAction(event);
+    if (mode === MODES.HIDE && target) { consume(event); return; }
+    if (!gesture || gesture.key) return;
+    if (!sameTarget(gesture, target) ||
+        (event.pointerId !== undefined && event.pointerId !== gesture.pointerId)) {
+      cancelGesture();
+      if (target && actionKind(target) === 'follow') consume(event);
+      return;
+    }
+    if (!gesture.approved) consume(event);
+    finishGesture();
+  }
+
+  function handleClick(event) {
+    if (mode === MODES.OFF) return;
+    const target = getAction(event);
+    if (mode === MODES.HIDE) {
+      if (target) consume(event);
+      return;
+    }
+    const active = gesture;
+    clearGesture();
+    if (!target || actionKind(target) !== 'follow') {
+      closeConfirm();
+      return;
+    }
+    if (sameTarget(active, target)) {
+      const matches = active.key
+        ? event.detail === 0 && (active.key === 'Enter' || active.released)
+        : active.released && (event.pointerId === undefined || active.pointerId === undefined ||
+            active.pointerId === event.pointerId);
+      if (active.approved && event.isTrusted && matches) return;
+      consume(event);
+      return;
+    }
+    // 輔助操作可能直接送出可信任的 click，仍須對同一按鈕確認兩次。
+    if (!active && canConfirm(target) && event.isTrusted) {
       closeConfirm();
       return;
     }
@@ -227,8 +247,8 @@
   }
 
   function handleKeyDown(event) {
-    if (event.key === 'Escape' && pending) {
-      closeConfirm();
+    if (event.key === 'Escape' && (pending || gesture)) {
+      cancelGesture();
       consume(event);
       return;
     }
@@ -238,24 +258,20 @@
     if (mode === MODES.HIDE) { consume(event); return; }
     if (actionKind(target) !== 'follow') return;
     if (event.repeat) { consume(event); return; }
-    if (canConfirm(target) && event.isTrusted) {
-      keyboardApproved = target;
-      closeConfirm();
-      return; // 讓瀏覽器在 Enter／Space 產生原生的可信任 click。
-    }
-    if (!samePending(target)) openConfirm(target);
-    keyboardBlocked = true;
-    consume(event);
+    clearGesture();
+    startGesture(event, target);
   }
   function handleKeyUp(event) {
-    if (mode === MODES.HIDE && (event.key === 'Enter' || event.key === ' ') && getAction(event)) {
-      consume(event);
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    const target = getAction(event);
+    if (mode === MODES.HIDE && target) { consume(event); return; }
+    if (gesture?.key !== event.key) return;
+    if (!sameTarget(gesture, target)) {
+      cancelGesture();
       return;
     }
-    if (keyboardBlocked && (event.key === 'Enter' || event.key === ' ')) {
-      keyboardBlocked = false;
-      consume(event);
-    }
+    if (!gesture.approved) consume(event);
+    finishGesture();
   }
 
   function ensureHideStyle() {
@@ -303,11 +319,7 @@
   }
   function setMode(newMode) {
     if (!Object.values(MODES).includes(newMode)) return;
-    closeConfirm();
-    blockedGesture = null;
-    approvedGesture = null;
-    keyboardBlocked = false;
-    keyboardApproved = null;
+    cancelGesture();
     stopHiddenMode();
     mode = newMode;
     try { GM_setValue(KEY, mode); } catch (_) { /* 僅本次生效 */ }
@@ -317,13 +329,20 @@
 
   GM_registerMenuCommand('✅ 二次實體點擊確認（預設）', () => setMode(MODES.CONFIRM));
   GM_registerMenuCommand('🙈 隱藏追蹤／取消追蹤按鈕', () => setMode(MODES.HIDE));
-  GM_registerMenuCommand('⏸ 暫時停用保護', () => setMode(MODES.OFF));
+  GM_registerMenuCommand('⏸ 停用保護（直到再次切換）', () => setMode(MODES.OFF));
 
   // 使用 capture 階段，避免首次手勢抵達 Threads 自身的事件處理器。
-  window.addEventListener('pointerdown', handlePointerDown, true);
+  window.addEventListener('pointerdown', startPointerGesture, true);
   window.addEventListener('mousedown', handleMouseDown, true);
   window.addEventListener('pointerup', handlePointerUp, true);
-  window.addEventListener('mouseup', handleMouseUp, true);
+  window.addEventListener('mouseup', handlePointerUp, true);
+  window.addEventListener('pointercancel', cancelGesture, true);
+  window.addEventListener('dragstart', cancelGesture, true);
+  window.addEventListener('blur', cancelGesture);
+  window.addEventListener('focusout', (event) => {
+    if (gesture?.key || pending?.target === event.target) cancelGesture();
+  }, true);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cancelGesture(); });
   window.addEventListener('click', handleClick, true);
   window.addEventListener('keydown', handleKeyDown, true);
   window.addEventListener('keyup', handleKeyUp, true);

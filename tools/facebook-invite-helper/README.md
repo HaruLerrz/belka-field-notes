@@ -11,7 +11,7 @@
 目前版本：
 
 ```text
-2026-08-08-01
+2026-12-18-01
 ```
 
 ## Files
@@ -51,8 +51,8 @@ facebook-invite-helper.user.js
 2. 優先選擇實際包含最多「邀請／已邀請」按鈕的 dialog，而非單純選畫面面積最大的 dialog。
 3. 若 dialog 判斷失敗，從整個頁面尋找可見且可點擊的「邀請」按鈕，再反查它所屬的 dialog。
 4. 僅處理可見、未 disabled、文字為 `邀請` 或 `Invite` 的按鈕。
-5. 對本輪已處理按鈕加上 `data-tm-invite-helper-processed` 對應的 dataset 狀態，避免同一輪重複點擊。
-6. 使用原生 `.click()`，不另外模擬大量滑鼠事件。
+5. 點擊前再次檢查停止要求、限制訊息、原彈窗與按鈕狀態。若目標變更或失效，會停止本批操作。
+6. 呼叫原生 `.click()` 後才計數並標記 `data-tm-invite-helper-processed`，避免重複點擊。
 7. 每次點擊後等待隨機延遲，再重新檢查 dialog、限制訊息與下一個邀請按鈕。
 
 早期版本曾直接選取最大的 dialog；在 Facebook 同時存在貼文 modal 與反應名單 modal 時，會抓到外層貼文並得到 0 個邀請按鈕。後續改成以實際邀請按鈕數量評分 dialog，實測後可正常執行。
@@ -103,7 +103,7 @@ facebook-invite-helper.user.js
 
 ## Validation
 
-目前版本已在實際 Facebook 反應名單介面確認：
+2026-08-08-01 版曾在實際 Facebook 反應名單介面確認：
 
 1. 修正多層 dialog 選取後，可辨識並點擊邀請按鈕。
 2. 批次上限與隨機延遲可正常工作。

@@ -7,5 +7,4 @@ set "EXITCODE=%ERRORLEVEL%"
 echo.
 echo PowerShell exit code: %EXITCODE%
 if not "%EXITCODE%"=="0" pause
-endlocal
-exit /b %EXITCODE%
+endlocal & exit /b %EXITCODE%

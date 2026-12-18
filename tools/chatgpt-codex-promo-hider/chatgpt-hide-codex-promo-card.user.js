@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT Hide Promo Cards SAFE
 // @namespace    https://haruz.art/
-// @version      0.6.0
+// @version      0.6.1
 // @description  Hide ChatGPT promo cards with known-text rules and safe composer-adjacent structural detection.
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
@@ -15,6 +15,10 @@
   const DISABLE_KEY = 'belka_chatgpt_promo_hider_disabled';
   const HIDDEN_ATTR = 'data-belka-hidden-chatgpt-promo';
   const REASON_ATTR = 'data-belka-promo-reason';
+  const MESSAGE_SELECTOR =
+    '[data-message-author-role], [data-message-id], ' +
+    '[data-turn="user"], [data-turn="assistant"], ' +
+    '[data-testid^="conversation-turn-"], .markdown';
 
   // 緊急停止：Ctrl + Alt + C
   window.addEventListener('keydown', (event) => {
@@ -124,6 +128,9 @@
   const PROMO_SIGNAL_PATTERN =
     /(Codex|ChatGPT\s*Work|\bPro\b|外掛程式|升級|方案|試用|取得|下載|深入|體驗|新功能|更有幫助|開始使用|啟用|前往|查看|瞭解|了解|管理|知道了)/i;
 
+  const PROMO_ACTION_PATTERN =
+    /(試試|試用|升級|取得|下載|體驗|開始使用|啟用|前往|瞭解|了解|管理|知道了|try now|upgrade|download|learn more|get started)/i;
+
   function normalizeText(value) {
     return String(value ?? '').replace(/\s+/g, ' ').trim();
   }
@@ -179,6 +186,14 @@
     if (
       element.id === '__next' ||
       element.id === 'root'
+    ) {
+      return true;
+    }
+
+    // 同時保護對話內容、內層元素及包住對話的上層容器。
+    if (
+      element.closest(MESSAGE_SELECTOR) ||
+      element.querySelector(MESSAGE_SELECTOR)
     ) {
       return true;
     }
@@ -242,6 +257,14 @@
     }
 
     if (text.length < 8 || text.length > 520) {
+      return null;
+    }
+
+    // 已知文案也可能出現在普通文字中，須另有可見關閉或促銷操作。
+    if (!getVisibleControls(element).some((control) =>
+      looksLikeCloseControl(control) ||
+      PROMO_ACTION_PATTERN.test(getControlText(control))
+    )) {
       return null;
     }
 
@@ -328,25 +351,20 @@
     return editors[0] || null;
   }
 
-  function getActionControls(card, closeControl) {
+  function getControlText(control) {
+    return normalizeText([
+      control.textContent,
+      control.getAttribute('aria-label'),
+      control.getAttribute('title')
+    ].filter(Boolean).join(' '));
+  }
+
+  function getVisibleControls(card) {
     return Array.from(
       card.querySelectorAll(
         'button, a, [role="button"]'
       )
-    ).filter((control) => {
-      if (
-        control === closeControl ||
-        !isVisible(control)
-      ) {
-        return false;
-      }
-
-      return normalizeText([
-        control.textContent,
-        control.getAttribute('aria-label'),
-        control.getAttribute('title')
-      ].filter(Boolean).join(' ')).length > 0;
-    });
+    ).filter(isVisible);
   }
 
   function looksLikeComposerAdjacentPromo(
@@ -394,22 +412,15 @@
       return false;
     }
 
-    const actionControls = getActionControls(
-      element,
-      closeControl
-    );
+    const actionText = getVisibleControls(element)
+      .filter((control) => control !== closeControl)
+      .map(getControlText)
+      .filter(Boolean)
+      .join(' ');
 
-    if (actionControls.length === 0) {
+    if (!actionText) {
       return false;
     }
-
-    const actionText = actionControls
-      .map((control) => normalizeText([
-        control.textContent,
-        control.getAttribute('aria-label'),
-        control.getAttribute('title')
-      ].filter(Boolean).join(' ')))
-      .join(' ');
 
     // 結構辨識仍要求促銷／導覽訊號，避免誤藏錯誤或重要系統通知。
     return PROMO_SIGNAL_PATTERN.test(
@@ -435,12 +446,14 @@
     card.style.setProperty('padding', '0', 'important');
     card.style.setProperty('overflow', 'hidden', 'important');
 
-    console.debug(
-      `[Belka Promo Hider] hidden: ${reason}`,
-      card
-    );
+    console.debug(`[Belka Promo Hider] hidden: ${reason}`);
 
     return true;
+  }
+
+  // 仍可選到帶外框的父層，但不能連帶隱藏旁邊的其他文字。
+  function cardContent(element) {
+    return getText(element).replace(/^[×✕✖]|[×✕✖]$/g, '').trim();
   }
 
   function hideKnownTextPromos() {
@@ -470,6 +483,10 @@
       hiddenCount < 10
     ) {
       let element = node.parentElement;
+      if (element?.closest(MESSAGE_SELECTOR)) {
+        continue;
+      }
+
       const candidates = [];
 
       for (
@@ -480,6 +497,13 @@
         const reason = looksLikeKnownPromoCard(element);
 
         if (reason) {
+          if (
+            candidates.length &&
+            cardContent(element) !== cardContent(candidates[0].element)
+          ) {
+            break;
+          }
+
           candidates.push({
             element,
             reason
@@ -546,6 +570,7 @@
 
     for (const closeControl of closeControls) {
       let element = closeControl.parentElement;
+      let innerCard = null;
 
       for (
         let depth = 0;
@@ -559,6 +584,11 @@
             closeControl
           )
         ) {
+          if (innerCard && cardContent(element) !== cardContent(innerCard)) {
+            break;
+          }
+
+          innerCard = element;
           candidates.push(element);
         }
       }
