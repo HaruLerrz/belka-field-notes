@@ -16,10 +16,10 @@ const realURL=URL; class MockURL extends realURL { static createObjectURL(blob){
 const ctx={document:doc,location:{hostname:'chatgpt.com'},Date,Intl,AbortController,setTimeout:(cb,ms)=>ms===15000?0:setTimeout(cb,ms),clearTimeout,URL:MockURL,Blob,console,window:{confirm:()=>confirmation},fetch:async path=>{
  requests.push(path);
  if(holdNext){holdNext=false;await new Promise(resolve=>{releaseFetch=resolve;});}
- if(path.endsWith('/usage')) return {ok:true,json:async()=>({})};
- if(path.includes('daily-workspace-user-token-usage-breakdown')) return {ok:false,status:400};
+ if(path.endsWith('/usage')) return {ok:true,status:200,text:async()=> '{}'};
+ if(path.includes('daily-workspace-user-token-usage-breakdown')) return {ok:false,status:400,text:async()=> '{}'};
  const q=new URL('https://chatgpt.com'+path).searchParams;
- return {ok:true,json:async()=>({data:[{date:q.get('start_date'),totals:{credits:7}}]})};
+ return {ok:true,status:200,text:async()=>JSON.stringify({data:[{date:q.get('start_date'),totals:{credits:7}}]})};
 }};
 vm.runInNewContext(src,ctx);
 (async()=>{
@@ -33,10 +33,10 @@ vm.runInNewContext(src,ctx);
  assert.equal(inputs[0].value,day(start));assert.equal(inputs[1].value,day(end));
  const body=doc.getElementById('haruz-usage-exporter-body');assert.ok(body);
  const [toggle,...btns]=panel.querySelectorAll('button');assert.equal(btns.length,5);assert.equal(btns[0].textContent,'全分類 JSON');
- assert.equal(toggle.textContent,'最小化');assert.equal(toggle.attrs['aria-expanded'],'true');
+ assert.equal(toggle.textContent,'−');assert.equal(toggle.attrs['aria-label'],'最小化用量匯出');assert.equal(toggle.attrs['aria-expanded'],'true');
  assert.equal(toggle.attrs['aria-controls'],body.id);assert.equal(body.style.display,'block');
  assert.equal(requests.length,0); await toggle.click(); assert.equal(body.style.display,'none');
- assert.equal(toggle.textContent,'展開用量匯出');assert.equal(toggle.attrs['aria-expanded'],'false');
+ assert.equal(toggle.textContent,'+');assert.equal(toggle.attrs['aria-label'],'展開用量匯出');assert.equal(toggle.attrs['aria-expanded'],'false');
  await toggle.click(); assert.equal(body.style.display,'block');assert.equal(requests.length,0);
  select.value='custom';select.events.change();
  inputs[0].value='2026-10-01';inputs[1].value='2026-11-30';
@@ -47,10 +47,10 @@ vm.runInNewContext(src,ctx);
  assert.equal(toggle.disabled,false);assert.equal(btns[0].disabled,true);assert.equal(btns[4].disabled,false);
  assert.equal(typeof releaseFetch,'function');
  const inFlight=requests.length;await toggle.click();assert.equal(body.style.display,'none');
- assert.equal(toggle.textContent,'展開用量匯出（讀取中）');assert.equal(requests.length,inFlight);
+ assert.equal(toggle.textContent,'+');assert.ok(panel.querySelectorAll('div').some(x=>x.textContent==='讀取中'&&x.style.display==='block'));assert.equal(requests.length,inFlight);
  await toggle.click();assert.equal(btns[4].disabled,false);assert.equal(body.style.display,'block');
  await toggle.click();releaseFetch();await pending;
- assert.equal(body.style.display,'none');assert.equal(toggle.textContent,'展開用量匯出');
+ assert.equal(body.style.display,'none');assert.equal(toggle.textContent,'+');assert.equal(toggle.attrs['aria-label'],'展開用量匯出');
  assert.ok(toggle.title.includes('完成'));assert.equal(btns[0].disabled,false);await toggle.click();
  assert.equal(body.style.display,'block');assert.equal(select.value,'custom');
  assert.equal(inputs[0].value,'2026-10-01');assert.equal(inputs[1].value,'2026-11-30');

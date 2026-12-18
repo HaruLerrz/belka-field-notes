@@ -6,7 +6,7 @@ function harness(fetch) {
   vm.runInNewContext(script, context);
   return context.__rawTest;
 }
-const response = (status, value) => ({ok:status===200,status,text:async()=>typeof value==='string'?value:JSON.stringify(value),json:async()=>value});
+const response = (status, value) => ({ok:status===200,status,text:async()=>typeof value==='string'?value:JSON.stringify(value)});
 (async()=>{
   const exact = '{"plan_type":"plus", "rate_limit":{"primary_window":{"limit_window_seconds":18000,"reset_at":1790000000,"used_percent":42,"remaining_percent":58,"limit":100}},"unknownField":null,"large_integer":9007199254740993123,"subscriptionHistory":[{"effectiveAt":"2026-11-01T00:00:00Z","plan":"pro"}],"account_id":"SYNTHETIC_PRIVATE"}';
   const seen=[];
@@ -20,6 +20,10 @@ const response = (status, value) => ({ok:status===200,status,text:async()=>typeo
   });
   t.setMode('custom','2026-10-01','2026-11-30'); const cap=t.startCapture(); const report=await t.collect(); const raw=t.rawEnvelope(cap,report);
   assert.equal(raw.requested_range.days,61); assert.equal(raw.responses.length,seen.length);
+  // 收集完成但未輸出完整報告（例如下載失敗），不可將日期數視為已驗證匯出。
+  const notExported=t.rawEnvelope(cap,null,'collection_failed');
+  assert.ok(Object.values(notExported.source_coverage_when_failed).every(c=>c.exported_date_count_verified===null));
+  assert.ok(Object.values(report.diagnostics.source_coverage).every(c=>c.exported_date_count_verified===true));
   assert.equal(raw.responses[0].body_json_text,exact); assert.equal(raw.responses[0].body.account_id,'SYNTHETIC_PRIVATE');
   assert.equal(raw.responses[0].body.unknownField,null);
   assert.equal(raw.responses[0].body.rate_limit.primary_window.remaining_percent,58);
@@ -53,6 +57,29 @@ const response = (status, value) => ({ok:status===200,status,text:async()=>typeo
   fail.setMode('custom','2026-10-01','2026-11-30');const partial=fail.startCapture();await assert.rejects(fail.collect(),/沒有任何每日來源成功取得/);
   const partialRaw=fail.rawEnvelope(partial,null,'collection_failed');
   assert.equal(partialRaw.collection_status,'interrupted_or_failed');assert.equal(partialRaw.filtered_report,null);assert.equal(partialRaw.responses[0].body.plan_type,'plus');assert.ok(partialRaw.responses.some(e=>e.http_status===403));
+  assert.ok(Object.values(partialRaw.source_coverage_when_failed).every(c=>c.exported_date_count_verified===null));
+  // 長段 400，單日成功，第一個縮半成功，第二個縮半遭限流：必須保留已取得的區段。
+  const stopped=harness(async path=>{
+    if(path.endsWith('/usage'))return response(200,{});
+    const q=new URL(path,'https://chatgpt.com').searchParams;
+    const days=(Date.parse(q.get('end_date'))-Date.parse(q.get('start_date')))/86400000;
+    if(days>15)return response(400,{});
+    if(days===1)return response(200,{data:[]});
+    if(q.get('start_date')==='2026-11-15')return response(429,{});
+    return response(200,{data:[{date:q.get('start_date'),totals:{credits:1}}]});
+  });
+  stopped.setMode('custom','2026-10-01','2026-11-29');const stopCapture=stopped.startCapture();
+  await assert.rejects(stopped.collect(),/HTTP 429/);
+  const stoppedRaw=stopped.rawEnvelope(stopCapture,null,'collection_failed');
+  const stoppedCoverage=stoppedRaw.source_coverage_when_failed.counts;
+  assert.equal(stoppedCoverage.successful_chunks,1);
+  assert.equal(stoppedCoverage.failed_chunks,1);
+  assert.equal(stoppedCoverage.unattempted_chunks,1);
+  assert.equal(stoppedCoverage.exported_date_count_verified,null);
+  assert.equal(stoppedCoverage.distinct_dates,1);
+  assert.equal(stoppedRaw.responses.filter(e=>e.phase==='range_fallback'&&e.ok).length,1);
+  assert.equal(stoppedRaw.source_coverage_when_failed.model_token_details.source_status,'not_attempted');
+  console.log('PASS interrupted range fallback preserves successful, failed, and unattempted segments; no false export verification');
   console.log('PASS failed daily sources still preserve quota response and errors in partial raw envelope');
   const html=harness(async()=>response(200,'<html>not json</html>'));html.setMode('custom','2026-10-01','2026-11-30');const h=html.startCapture();await assert.rejects(html.readEndpoint('/backend-api/wham/usage'),/不是有效 JSON/);assert.equal(h.entries[0].body_status,'not_parseable_json');assert.ok(!('body_json_text' in h.entries[0]));
   console.log('PASS non-JSON body explicitly marked and not exported');

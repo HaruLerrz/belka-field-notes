@@ -54,5 +54,14 @@ function harness(modelApi,otherApi){
   const h=examine({log:{entries:[{request:{url:'https://chatgpt.com/backend-api/wham/usage/'+model+'?group_by=day&account_id='+secret,headers:[{name:'Authorization',value:secret}],method:'GET'},response:{status:400,content:{text:JSON.stringify({error:{code:'unknown_parameter',param:'group_by',message:'Unknown parameter: group_by',account_id:secret}})}}},{request:{url:'https://chatgpt.com/backend-api/usage/'+secret,method:'GET'},response:{status:200,content:{text:'{}'}}}]}});
   assert.equal(h.matched_requests,2);assert.equal(h.unrecognized_endpoint_count,1);assert.ok(h.requests[0].error_diagnostic.group_by_rejected);assert.ok(!JSON.stringify(h).includes(secret));
   const raw=examine({responses:[{path:'/backend-api/wham/usage/'+model,http_status:400,body:{error:{message:secret}}}]});assert.equal(raw.matched_requests,1);assert.ok(!JSON.stringify(raw).includes(secret));
+  // 26,000 單層資料列只需走訪一次；重複掃描會誤觸 50,000 個物件的上限。
+  const records=Array.from({length:26000},()=>({date:'2026-12-18',model:'gpt-test',input_tokens:1}));
+  const big=examine({responses:[{path:'/backend-api/wham/usage/'+model,http_status:200,body:{data:records,metadata:{reasoning_effort:'high'}}}]}).requests[0].shape;
+  assert.equal(big.data_rows,26000);assert.equal(big.dated_rows,26000);assert.equal(big.model_token_rows,26000);
+  assert.equal(big.scan_truncated,false);assert.equal(big.reasoning_dimension_seen,true);
+  assert.ok(big.known_fields.includes('data'));assert.ok(big.token_metric_names.includes('input_tokens'));
+  const oversized=examine({responses:[{path:'/backend-api/wham/usage/'+model,http_status:200,body:{data:Array.from({length:50001},()=>({date:'2026-12-18',model:'gpt-test',input_tokens:1}))}}]}).requests[0].shape;
+  assert.equal(oversized.scan_truncated,true);
+  console.log('PASS single-pass response shape preserves metadata and detects the actual scan ceiling');
   console.log('PASS bounded compatibility, generic 400, explicit unsupported, permission denial, confirmed parameter rejection, successful model records, empty vs malformed, segment failure, redaction, offline HAR/raw');
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -4,14 +4,14 @@ const assert = require('assert/strict');
 const path = require('path');
 const src = fs.readFileSync(path.join(__dirname,'chatgpt-usage-analytics-exporter.user.js'),'utf8');
 function harness(fetchFn) {
-  const script = src.replace('  if (document.body) mount();', `  globalThis.__test = {chooseRange,splitDates,dayAt,dayNumber,mergeChunk,coverage,clean,cleanDays,flatten,quotas,quotaSnapshot,csvFromReport,collect,setMode(mode,start,end){rangeSelect={value:mode};startInput={value:start};endInput={value:end};abortController=new AbortController();cancelled=false;}};\n  if (document.body) mount();`);
+  const script = src.replace('  if (document.body) mount();', `  globalThis.__test = {chooseRange,splitDates,dayAt,dayNumber,mergeChunk,coverage,clean,flatten,quotas,quotaSnapshot,csvFromReport,collect,setMode(mode,start,end){rangeSelect={value:mode};startInput={value:start};endInput={value:end};abortController=new AbortController();cancelled=false;}};\n  if (document.body) mount();`);
   const ctx={ location:{hostname:'chatgpt.com'}, document:{body:null, addEventListener(){},getElementById(){return null}},fetch:fetchFn, AbortController, Date, Intl, URL, Blob, setTimeout, clearTimeout, console};
   vm.runInNewContext(script, ctx);
   return ctx.__test;
 }
 async function test() {
   let fetchCalls = [];
-  const res=(status,data)=>({ok:status===200,status,json:async()=>data});
+  const res=(status,data)=>({ok:status===200,status,text:async()=>JSON.stringify(data)});
   const api=async(path)=>{
     fetchCalls.push(path);
     if (path.endsWith('/usage')) return res(200, {plan_type:'plus',rate_limit:{primary_window:{limit_window_seconds:18000,reset_at:1790000000,used_percent:20},unexpected_private:'dropme'}, access_token:'SHOULD_NOT_LEAK'});
@@ -36,6 +36,7 @@ async function test() {
   assert.equal(chunks[0].start,'2026-11-30');
   const report=await t.collect();
   assert.equal(report.daily_usage.length,3);
+  assert.ok(Object.values(report.diagnostics.source_coverage).every(x=>x.exported_date_count_verified===true));
   assert.equal(report.daily_category_shares.length,3);
   assert.equal(report.daily_skill_activity.length,0);
   assert.equal(report.daily_model_tokens.length,0);
@@ -63,8 +64,8 @@ async function test() {
   console.log('PASS synthetic HTTP400, HTTP503, empty day source, exclusive upper-bound leak, gap diagnostics, CSV row count');
   const state={byDate:new Map(),requested_chunks:2,successful_chunks:0,success_segments:[],failed_segments:[],unattempted_segments:[],rows_returned:0,duplicate_rows:0,conflicting_rows:0,conflict_dates:[],invalid_date_rows:0,out_of_range_rows:0};
   const chunk={start:'2026-10-01',end_exclusive:'2026-10-03'};
-  t.mergeChunk(state,'counts',chunk,{data:[{date:'2026-10-01',totals:{credits:5}},{date:'2026-10-03',totals:{credits:100}}]});
-  t.mergeChunk(state,'counts',chunk,{data:[{date:'2026-10-01',totals:{credits:6}}]});
+  t.mergeChunk(state,chunk,{data:[{date:'2026-10-01',totals:{credits:5}},{date:'2026-10-03',totals:{credits:100}}]});
+  t.mergeChunk(state,chunk,{data:[{date:'2026-10-01',totals:{credits:6}}]});
   assert.equal(state.byDate.size,1); assert.equal(state.duplicate_rows,1); assert.equal(state.conflicting_rows,1);
   assert.equal(state.out_of_range_rows,1);
   const c=t.coverage(state,'2026-10-01','2026-10-03');

@@ -2,7 +2,7 @@
 
 這是一支 Firefox／Tampermonkey Userscript，透過 ChatGPT 網頁使用的非公開 API 匯出每日用量、Token、分類統計與當前額度快照，產生 JSON 或 CSV，供本機整理與分析。
 
-目前版本：**v1.3.4**。每日彙總與分類比例已有實際 Firefox 匯出紀錄；模型層 Token 曾因伺服器找不到目前帳戶的有效工作區而無法取得。v1.3.3 已透過離線重播驗證此錯誤的處理；v1.3.4 新增面板最小化。實際瀏覽器驗證進度及各版本證據見 [VALIDATION.md](VALIDATION.md)。
+目前版本：**v1.3.5**。每日彙總與分類比例已有實際 Firefox 匯出紀錄；模型層 Token 曾因伺服器找不到目前帳戶的有效工作區而無法取得。v1.3.3 已透過離線重播驗證此錯誤的處理；v1.3.4 新增面板最小化；v1.3.5 修正診斷掃描與查詢中止後的區段紀錄。實際瀏覽器驗證進度及各版本證據見 [VALIDATION.md](VALIDATION.md)。
 
 ## Purpose
 
@@ -14,7 +14,7 @@
 2. 首次安裝可新建 Userscript，貼入 [`chatgpt-usage-analytics-exporter.user.js`](chatgpt-usage-analytics-exporter.user.js) 的完整內容並儲存，或使用 Tampermonkey 匯入檔案。更新時直接在原腳本編輯器全文替換，確認只有最新版啟用。
 3. 開啟 [ChatGPT Usage Analytics](https://chatgpt.com/settings/usage?tab=analytics) 並重新整理。
 4. 在左下角選擇「最近 45 天」、「自訂日期範圍」或「全部可查歷史」，再點擊「全分類 JSON」或「分類明細 CSV」。預設為最近 45 天，自訂日期包含起訖兩日；可使用「取消」中止查詢。
-5. 點擊面板右上角「最小化」，將左下角面板收為「展開用量匯出」按鈕；再次點擊即可還原。收合不影響正在執行的請求、已選日期或匯出結果；讀取中仍可展開取消。頁面重新整理後預設展開。
+5. 點擊面板右上角「−」，將左下角面板收為「+」按鈕；再次點擊即可還原。查詢中收合會顯示「讀取中」。收合不影響正在執行的請求、已選日期或匯出結果；讀取中仍可展開取消。頁面重新整理後預設展開。
 
 「全部可查歷史」從 2022-11-30 起查詢至當日，僅代表請求範圍，實際歷史保留期間取決於來源。每次最多 3,001 天，以最多 30 天為一段查詢；全歷史模式需要較多請求，建議依需求縮小範圍。
 
@@ -37,7 +37,7 @@ JSON 保留各來源及診斷結構；CSV 為長格式，每列記錄一項來�
 * 缺少日期或欄位、空資料及查詢失敗都需保留為未知；`partial_data=false` 亦不保證每一天、每個指標都有紀錄，應另核對 `source_coverage`。同來源的同日多筆資料會按日期去重，若內容衝突，保留首筆並記錄衝突；新資料結構宜用私人原始回應確認。
 * 分類圖表比例與每日絕對 Credits 的單位不同；Credits 計量也無法直接換算成帳單金額或額度扣除比例。目前取得的欄位不足以可靠拆分模型、推理強度（例如歷史用語 High／Ultra）與逐次消耗的關係。
 * 當前額度快照不能用來回推歷史方案、升級、重設事件或五小時／每週窗口。每日彙總也無法重建來源未提供的歷史窗口。
-* 長格式數值列最多 500,000 筆；達上限時檢查 `truncated_rows`，必要時分段匯出。一般報告僅保留允許欄位，完整欄位結構與原始數字字面值的查核使用私人原始模式。
+* 長格式數值列最多 500,000 筆；達上限時檢查 `truncated_rows`，必要時分段匯出。一般報告僅保留允許欄位，完整欄位結構與原始數字字面值的查核使用私人原始模式。回應結構診斷限制走訪 50,000 個物件／陣列；`scan_truncated=true` 表示結構掃描達上限，與長格式資料列上限分開判讀。
 * 本工具依賴 ChatGPT 網頁的非公開 API，帳戶條件、欄位、日期覆蓋與請求行為可能改變。已驗證的範圍與尚未確認的事項見 [VALIDATION.md](VALIDATION.md)。
 
 ### 模型 Token 端點回傳 HTTP 400
@@ -56,7 +56,7 @@ v1.3.3 將此固定訊息標記為 `workspace_unavailable_current_account`，保
 
 ## Private Raw Export and Field Diagnostics
 
-需要查核新欄位、來源錯誤或資料語意時，可選擇日期範圍，點擊「原始 JSON（私人）」並確認隱私警告。此模式沿用一般匯出的同源 GET 請求，保存每次回應的 HTTP 狀態、請求範圍、未篩選 JSON（`body`）、有效 JSON 原始文字（`body_json_text`）。原始文字可保留數字字面值及重複鍵；非 JSON 回應僅記錄狀態。中止或收集失敗時會嘗試保留已取得的部分回應。原始回應較大，建議先使用短日期範圍。
+需要查核新欄位、來源錯誤或資料語意時，可選擇日期範圍，點擊「原始 JSON（私人）」並確認隱私警告。此模式沿用一般匯出的同源 GET 請求，保存每次回應的 HTTP 狀態、請求範圍、未篩選 JSON（`body`）、有效 JSON 原始文字（`body_json_text`）。原始文字可保留數字字面值及重複鍵；非 JSON 回應僅記錄狀態。中止或收集失敗時會嘗試保留已取得的部分回應與區段紀錄；未產生完整報告時，`exported_date_count_verified` 為 `null`，完整報告則核對實際匯出的日期數與來源覆蓋紀錄。原始回應較大，建議先使用短日期範圍。
 
 完成後點擊「欄位診斷 JSON」，從同一次匯出產生固定候選欄位名稱、類型、出現次數、空值／陣列統計、HTTP 狀態及日期覆蓋摘要，無須重新查詢。診斷檔不包含任意原始欄位值或鍵路徑，分享前仍應檢查。私人原始檔的 `field_audit` 提供較完整的候選欄位路徑與回應索引；完整收集時 `filtered_report` 保留同一次查詢的一般報告。
 
@@ -89,7 +89,7 @@ node inspect-evidence.js "existing_PRIVATE_RAW.json" "prior-evidence.json"
 
 ## Files and Validation
 
-* [`chatgpt-usage-analytics-exporter.user.js`](chatgpt-usage-analytics-exporter.user.js)：v1.3.4 Userscript。
+* [`chatgpt-usage-analytics-exporter.user.js`](chatgpt-usage-analytics-exporter.user.js)：v1.3.5 Userscript。
 * [`inspect-evidence.js`](inspect-evidence.js)：離線檢查私人 JSON／HAR，產生經欄位過濾的證據摘要。
 * [`test.js`](test.js)、[`test-dom.js`](test-dom.js)、[`test-raw.js`](test-raw.js)、[`test-compat.js`](test-compat.js)：合成 API、面板、原始回應、相容性及隱私回歸測試。
 * [`VALIDATION.md`](VALIDATION.md)：各版本的實測、離線驗證與已知限制。
