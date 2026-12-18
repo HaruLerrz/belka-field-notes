@@ -18,7 +18,7 @@ Threads 動態河道的追蹤按鈕容易在滑動、閱讀或切換操作時誤
 2. 新增 Userscript，貼入 `threads-follow-guard.user.js` 的完整內容並儲存。
 3. 開啟 Threads。預設使用二次點擊確認模式，可從 Tampermonkey 腳本選單切換模式。
 
-腳本設定的網址包含 `threads.com`、`www.threads.com`、`threads.net` 與 `www.threads.net`。v0.2.0 的實際使用回報主要來自 Firefox／Threads，未逐一確認所有網址與介面變體。
+腳本設定的網址包含 `threads.com`、`www.threads.com`、`threads.net` 與 `www.threads.net`。
 
 ## Modes and Controls
 
@@ -69,7 +69,7 @@ Threads 動態河道的追蹤按鈕容易在滑動、閱讀或切換操作時誤
 * v0.1.0 的實機測試確認個人頁面正常，但動態河道的模擬點擊未能完成追蹤。
 * v0.2.0 改用放行第二次實體點擊後，使用者在 Threads 實際操作，回報目前未發現問題。
 
-本次文件整理完成靜態語法與檔案檢查。不同語系、瀏覽器、Threads 介面版本與各種輸入方式尚待進一步驗證。
+* v0.2.1 的離線事件模擬涵蓋正常二次點擊、手勢取消後操作其他目標、跨目標放開、Enter／Space 及逾時。
 
 ## Known Limitations
 

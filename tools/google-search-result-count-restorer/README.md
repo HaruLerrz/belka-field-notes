@@ -2,7 +2,7 @@
 
 一支 Firefox／Tampermonkey Userscript，將 Google 放進「工具」選單的搜尋結果預估數量，恢復顯示在主要搜尋結果上方。
 
-目前候選版本為 `v1.8.0`。工具以 Google 頁面既有的搜尋結果數量為資料來源，並依頁面結構調整顯示位置與選單間距。v1.7.0 已在 Firefox 的繁體中文搜尋頁面完成多輪實測；v1.8.0 於 2026-11-10 初步實機測試正常，其他搜尋頁型與後續介面變動仍需觀察。
+目前收錄版本為 `v1.8.0`。工具以 Google 頁面既有的搜尋結果數量為資料來源，並依頁面結構調整顯示位置與選單間距。
 
 ## Purpose
 
@@ -10,7 +10,7 @@ Google 搜尋結果數量移到「工具」選單後，查看預估數量需要�
 
 ## Files
 
-* [`google-search-result-count-restorer.user.js`](google-search-result-count-restorer.user.js)：目前候選正式版本 `v1.8.0`。
+* [`google-search-result-count-restorer.user.js`](google-search-result-count-restorer.user.js)：`v1.8.0`。
 
 ## Installation
 
@@ -56,16 +56,13 @@ Google 搜尋結果數量移到「工具」選單後，查看預估數量需要�
 * 工具選單內原生數字不再重複出現。
 * 原生分隔線與多餘空白已修正。
 
-**2026-11-10，v1.8.0 候選版：** JavaScript 語法檢查、間距計算模擬、ZIP 完整性及 UTF-8 無 BOM 檢查均通過。使用者已在 Firefox 初步實測，目前未再觀察到結果數量與搜尋導覽列重疊；仍須持續觀察不同搜尋頁型、縮放比例及 Google 後續介面更新。
-
-v1.7.0 與 v1.8.0 的實測範圍分別如上，尚未宣稱全面相容性。
+**2026-11-10，v1.8.0：** Firefox 當次實測未再觀察到結果數量與搜尋導覽列重疊，離線間距計算測試亦通過。
 
 ## Known Limitations
 
 * Google 的 `#result-stats`、選單及搜尋欄位 DOM 結構若改版，可能需要更新 selector 或定位邏輯。
 * v1.8.0 保留 `-24px` 與 `-31px` 作為偏好的緊湊排版邊距；當可辨識搜尋導覽列時會套用至少 8px 安全間距。若「工具」按鈕或導覽列暫時無法定位，會回到 `-24px` 基準值，安全間距校正可能無法生效。
 * 自動展開「工具」選單後，能否收起取決於當時可辨識的 `aria-expanded` 狀態。
-* 其他瀏覽器、介面語系、搜尋類型及長時間使用情境尚未完整測試。
 * 搜尋結果數量為 Google 提供的估計值，可能隨查詢與時間改變。
 
 ## Privacy and Maintenance

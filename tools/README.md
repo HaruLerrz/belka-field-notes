@@ -10,11 +10,11 @@
 
 ### [ChatGPT Usage Analytics Exporter](chatgpt-usage-analytics-exporter/)
 
-使用 Firefox／Tampermonkey 匯出 ChatGPT Usage Analytics 的每日用量、Token、分類統計與當前額度窗口，產生 JSON 或 CSV。支援自訂日期、歷史分段查詢、來源缺口診斷及私人原始 JSON。v1.3.3 已針對實際取得的工作區 HTTP 400 提供明確診斷，模型層 Token 的可用性仍取決於帳戶及來源。
+使用 Firefox／Tampermonkey 匯出 ChatGPT Usage Analytics 的每日用量、Token、分類統計與當前額度窗口，產生 JSON 或 CSV。支援自訂日期、歷史分段查詢、來源缺口診斷及私人原始 JSON。模型層 Token 的可用性取決於帳戶與來源；工具可辨識工作區 HTTP 400 並保留其他成功取得的資料。
 
 ### [ChatGPT Promo Cards Hider](chatgpt-codex-promo-hider/)
 
-透過 Tampermonkey userscript 隱藏 ChatGPT 網頁中動態插入的產品與功能提示卡。v0.6.0 結合已知文案規則與輸入框上方卡片結構辨識，並保留危險容器排除、尺寸限制、MutationObserver、命中原因記錄與緊急停用機制。
+透過 Tampermonkey userscript 隱藏 ChatGPT 網頁中動態插入的產品與功能提示卡。結合已知文案規則與輸入框上方卡片結構辨識，排除對話及重要容器，並提供命中原因與緊急停用機制。
 
 ### [Google Search Result Count Restorer](google-search-result-count-restorer/)
 
@@ -22,7 +22,7 @@
 
 ### [Coursera Google Cloud Course Text Copier](coursera-google-cloud-course-text-copier/)
 
-為改善跨語言學習時的教材閱讀與翻譯流程，製作可一鍵擷取 Google Cloud HTML5 互動教材已載入 DOM 文字的 Tampermonkey Userscript，減少逐張切換字卡、複製與整理的操作。包含 iframe 訊息通訊、來源驗證與剪貼簿整合；目前完成初版及一次真實教材頁面測試。
+為改善跨語言學習時的教材閱讀與翻譯流程，製作可一鍵擷取 Google Cloud HTML5 互動教材已載入 DOM 文字的 Tampermonkey Userscript，減少逐張切換字卡、複製與整理的操作。包含 iframe 訊息通訊、來源驗證與剪貼簿整合。
 
 ### [Gmail Hide Report Spam Button](gmail-hide-report-spam-button/)
 
@@ -30,7 +30,7 @@
 
 ### [Threads Follow Guard](threads-follow-guard/)
 
-透過 Firefox／Tampermonkey 為 Threads「追蹤」操作增加二次點擊確認，並提供隱藏追蹤控制與停用保護模式。v0.2.0 改為放行第二次實體點擊，修正初版在動態河道確認後無法追蹤的問題。
+透過 Firefox／Tampermonkey 為 Threads「追蹤」操作增加二次點擊確認，並提供隱藏追蹤控制與停用保護模式。確認綁定同一按鈕與當次手勢，符合條件時放行第二次原生操作。
 
 ### [Facebook Invite Helper](facebook-invite-helper/)
 
@@ -44,7 +44,7 @@
 
 ### [Codex Project Name Repair](codex-project-name-repair/)
 
-針對 Codex Windows 本機專案無法改名的已知雙 SQLite 結構，提供唯讀盤點、手動配對、備份、名稱修復及復原；通用初版已通過合成測試，Windows 實機待驗證。
+針對 Codex Windows 本機專案無法改名的已知雙 SQLite 結構，提供唯讀盤點、手動配對、備份、名稱修復及復原。
 
 ### [MSI Claw RGB Slot GUI](msi-claw-rgb-slot-gui/)
 

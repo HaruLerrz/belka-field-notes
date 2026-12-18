@@ -142,7 +142,7 @@ PR #41 已建立 upstream PR 後，又從 diff 中注意到固定大小 buffer�
 
 ## Status
 
-截至 2026-08-22，已向 `forloopcodes/legacy-notepad` 提交 7 個 open pull requests：
+截至 2026-08-22，已向 `forloopcodes/legacy-notepad` 提交 7 個 pull requests：
 
 * #33 — Add Traditional Chinese UI and persist word wrap
 * #38 — Fix Find selection with RichEdit native search
@@ -152,7 +152,6 @@ PR #41 已建立 upstream PR 後，又從 diff 中注意到固定大小 buffer�
 * #42 — Fix Replace selection handling and no-match feedback
 * #43 — Fix delayed mouse wheel scrolling
 
-GitHub 目前均標示可合併，等待 upstream maintainer review。
 
 ## What This Demonstrates
 

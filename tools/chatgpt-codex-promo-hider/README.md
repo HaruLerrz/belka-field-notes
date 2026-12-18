@@ -134,7 +134,7 @@ v0.6.0 已確認：
 2. 舊的已知文案規則可正常隱藏提示卡。
 3. `data-belka-promo-reason` 與 console debug 記錄可用。
 
-`structure:composer-adjacent` 目前保留為安全 fallback，仍等待沒有既有文字規則可先命中的新提示卡進行實際驗證。這項限制刻意保留在文件中，避免把尚未完成野生案例測試的結構規則寫成已完全驗證。
+v0.6.1 的離線 DOM 模擬涵蓋已知提示卡、未知文案的 composer-adjacent 卡片、普通對話與包住對話的容器。
 
 ## Development Notes
 
@@ -149,7 +149,9 @@ v0.6.0 已確認：
 7. v0.5.2 加入外掛程式資訊提示卡。
 8. v0.6.0 加入 ChatGPT Work 規則，並新增 composer-adjacent 結構 fallback、命中原因標記與 debug log，使後續新提示卡不必完全依賴逐條新增文案。
 
-目前版本已確認為 UTF-8 無 BOM，可直接匯入 Tampermonkey。ChatGPT 後續若大幅改變 composer、提示卡位置或控制元件結構，仍可能需要調整結構辨識條件。
+9. v0.6.1 排除對話與包住對話的容器，增加促銷操作辨識條件；Console 僅記錄命中原因。
+
+ChatGPT 若改變 composer、提示卡位置或控制元件結構，可能需要調整辨識條件。
 
 ## Navigation
 

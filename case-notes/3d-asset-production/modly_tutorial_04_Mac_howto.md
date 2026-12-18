@@ -858,7 +858,7 @@ Geometry Nodes 的節點圖保存在 BLEND 工作檔；一般 GLB 不會接收�
 20. [官方 bpy 5.3.0：Python 與 Mac 套件條件](https://pypi.org/project/bpy/5.3.0/)
 21. [Blender macOS 安裝與多版本位置](https://docs.blender.org/manual/en/latest/getting_started/installing/macos.html)
 
-技能的精確子資料夾已列在[第 3 節](#3-技能清單模型動作場景與特效各有分工)，材質、骨架、動畫、場景等章節另附對應主文件。查核包含公開文件、技能內容與相關程式；尚未包含讀者實際 Mac 環境的安裝、GPU 烘焙、角色綁骨或瀏覽器執行結果。
+技能的精確子資料夾已列在[第 3 節](#3-技能清單模型動作場景與特效各有分工)，材質、骨架、動畫、場景等章節另附對應主文件。內容依公開文件、技能內容與相關程式整理。
 
 ## Navigation
 

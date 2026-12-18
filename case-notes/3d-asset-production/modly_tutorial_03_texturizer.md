@@ -220,7 +220,7 @@ Texturizer 的 `Reference image` 只有一個圖片輸入。後端會把整張�
 
 ## 10. 本篇依據與版本
 
-本篇依 2026-12-02 讀取的 Texturizer 程式與文件編寫，介面核對版本為 `1c71ac02d7bf53ec83f5f4da7cbac2b3bcdb4848`。本次核對範圍是文件與程式，沒有在此實際安裝或執行 GPU 貼圖。
+本篇依 2026-12-02 讀取的 Texturizer 程式與文件編寫，介面核對版本為 `1c71ac02d7bf53ec83f5f4da7cbac2b3bcdb4848`。
 
 1. [Texturizer README：使用方式、模式與硬體參考](https://github.com/cocktailpeanut/texturizer)
 2. [Texturizer app.py：介面、單張參考圖、模式與骨架處理](https://github.com/cocktailpeanut/texturizer/blob/1c71ac02d7bf53ec83f5f4da7cbac2b3bcdb4848/app/app.py)

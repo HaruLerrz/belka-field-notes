@@ -8,7 +8,7 @@
 站台定位：  
 查證請求驅動的議題溯源資料庫。
 
-原始專案是一套可運作的 Node.js / Express 原型；本資料夾整理成公開展示版本，只保留系統設計、資料流、來源驗證邏輯、範例資料與安全化程式片段，不放入正式站的完整應用程式。
+原始專案是一套可運作的 Node.js / Express 原型；本資料夾展示系統設計、資料流、來源驗證邏輯、範例資料與安全化程式片段。
 
 ## Preview
 
@@ -69,29 +69,12 @@
 
 ## Sanitized Code Excerpts
 
-這些檔案只呈現部分邏輯的形狀，不包含正式路由、資料庫存取、密鑰、prompt 或部署細節。
+這些範例可供閱讀及獨立測試。正式應用程式的公開範圍見 [PUBLIC_SCOPE.md](PUBLIC_SCOPE.md)。
 
 * [來源選取範例](src-excerpts/source-selection.example.js)
 * [來源驗證範例](src-excerpts/source-validation.example.js)
 * [發布判斷範例](src-excerpts/publish-decision.example.js)
 * [搜尋服務 key 狀態判斷範例](src-excerpts/search-key-status.example.js)
-
-## Design Focus
-
-正式原型的核心限制是：系統可以協助收集與整理來源，但來源不足、無法驗證或引用無法對應時，不應產出看似已完成查證的公開文章。
-
-公開版聚焦於幾個可展示的工程面向：
-
-* 投稿狀態
-* query planning
-* 來源搜尋
-* source map
-* AI 查證草稿
-* Markdown 文章整理
-* 來源驗證
-* 發布判斷
-* 後台審核
-* 操作安全界線
 
 ## Navigation
 

@@ -2,8 +2,6 @@
 
 一支用於 Firefox／Tampermonkey 的小型 Userscript，針對跨語言學習中的教材閱讀與翻譯需求，從 Coursera 內嵌的 Google Cloud HTML5 教材擷取目前已載入的文字，並複製至剪貼簿，方便透過翻譯工具連續閱讀與整理筆記。
 
-目前已完成初版，並以一個真實教材頁面確認擷取結果。其他教材頁型及 Coursera 外層頁面的跨來源通訊流程仍待進一步測試。
-
 ## Purpose
 
 這項工具源自跨語言學習時的閱讀可及性需求。使用者需要透過翻譯軟體理解英文課程，但 Google Cloud 的 HTML5 互動教材將部分文字分散在需要手動切換的字卡、輪播、摺疊區塊與逐字稿中。一般選取、複製或翻譯流程可能只處理當前顯示的片段，反覆切換卡片與整理文字也容易中斷閱讀節奏。
@@ -36,7 +34,7 @@
 4. 開啟支援路徑內的 Google Cloud HTML5 教材。
 5. 點擊頁面右下角的「📋 複製整頁教材」。
 
-目前以 Google Storage 教材獨立頁面，或 Coursera 中內嵌的指定 Google Storage 教材作為設計範圍。兩種操作入口仍需分開累積測試紀錄。
+支援指定 Google Storage 教材獨立頁面與 Coursera 中內嵌的指定 Google Storage 教材。若外層頁面無法取得 iframe 回應，可嘗試開啟教材獨立頁面。
 
 ## Development Notes
 
@@ -70,8 +68,8 @@
 
 * 擷取範圍為目前已載入、可遍歷的 DOM；延遲載入內容、Shadow DOM、其他 iframe 與虛擬化元件可能遺漏。
 * 輸出保留部分教材導覽文字，例如 `Completed`、`Incomplete`、`Search`。
-* 輸出格式為純文字，Markdown 標題、表格與連結結構尚待處理。
-* Coursera 外層頁面的跨來源 iframe 通訊、Knowledge Check、其他教材頁型與複數 iframe 情境仍待實測。
+* 輸出格式為純文字。
+* 首次實際擷取結果來自 Google Storage 教材獨立頁面。其他教材結構與 iframe 載入方式可能影響擷取結果。
 * 適用範圍為指定的 Coursera 頁面與 Google Cloud 教材路徑。
 
 ## Privacy and Scope

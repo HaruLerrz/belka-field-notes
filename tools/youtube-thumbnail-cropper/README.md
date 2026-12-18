@@ -55,13 +55,6 @@ pip install requests pillow yt-dlp
 * 使用者在 Windows 環境下操作
 * 輸出格式固定為 PNG
 
-若要泛用化，後續可補上：
-
-* 多種縮圖尺寸 fallback
-* 非 1280×720 圖片的自動判斷
-* CLI arguments
-* 批次處理 playlist 或多影片清單
-
 ## License
 
 本工具採用 MIT License。請見 [`LICENSE`](LICENSE)。
