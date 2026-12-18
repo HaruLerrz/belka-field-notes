@@ -26,6 +26,7 @@ vm.runInNewContext(src,ctx);
  const select=panel.querySelectorAll('select')[0];assert.equal(select.value,'recent');
  const inputs=panel.querySelectorAll('input');assert.equal(inputs.length,2);
  assert.deepEqual(select.children.map(x=>x.value),['recent','custom','all']);
+ assert.equal(select.children[0].textContent,'最近 45 天');
  const end=new Date();const start=new Date(end);start.setDate(start.getDate()-44);
  const day=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
  assert.equal(inputs[0].value,day(start));assert.equal(inputs[1].value,day(end));

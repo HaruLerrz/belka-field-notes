@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT Usage Analytics Exporter（繁體中文）
 // @namespace    https://haruz.art/
-// @version      1.3.1
+// @version      1.3.2
 // @description  依自訂日期或全部歷史匯出 ChatGPT 用量分析、Token、Credits、工具活動及額度資訊（JSON/CSV）。
 // @author       Haruz & ChatGPT
 // @match        https://chatgpt.com/settings/usage*
@@ -865,7 +865,7 @@
     rangeSelect = document.createElement('select');
     rangeSelect.style.cssText = 'flex:1;min-width:0;padding:5px;border-radius:6px;border:1px solid #999;background:#fff;color:#222;';
     for (const [value, text] of [
-      ['recent', '最近 45 天（原版預設）'],
+      ['recent', '最近 45 天'],
       ['custom', '自訂日期範圍'],
       ['all', '全部可查歷史（2022/11/30 起）'],
     ]) {
