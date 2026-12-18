@@ -80,21 +80,21 @@ OpenAI [官方帳戶切換說明](https://help.openai.com/en/articles/20001068-u
 
 ## 4. 為什麼大型專案需要提前規劃額度？
 
-《萬安出口》的主要開發集中於 2026 年 10～11 月。我使用 [ChatGPT Usage Analytics Exporter](../../tools/chatgpt-usage-analytics-exporter/) 回溯這段期間的帳戶用量，取得以下統計：
+《萬安出口》的主要開發集中於 2026 年 10～11 月。我使用 [ChatGPT Usage Analytics Exporter](../../tools/chatgpt-usage-analytics-exporter/) 分別回溯兩個帳號在這段期間的用量，合併每日已取得的數值：
 
-| 指標 | 10～11 月取得的紀錄 | 11/10～11/21 |
+| 指標 | 10～11 月取得的紀錄 | 11/10～11/26 |
 | --- | ---: | ---: |
-| 文字 Token 合計 | 約 230.01 億 | 約 187.38 億 |
-| 非快取文字輸入 | 約 3.63 億 | 約 2.93 億 |
-| 快取文字輸入 | 約 225.62 億 | 約 183.79 億 |
-| 文字輸出 | 約 7,571 萬 | 約 6,639 萬 |
-| Credits 計量值 | 112,512.26 | 96,478.36 |
+| 文字 Token 合計 | 約 315.07 億 | 約 276.62 億 |
+| 非快取文字輸入 | 約 4.95 億 | 約 4.32 億 |
+| 快取文字輸入 | 約 309.10 億 | 約 271.36 億 |
+| 文字輸出 | 約 1.02 億 | 約 9,440 萬 |
+| Credits 計量值 | 146,942.70 | 132,562.90 |
 
-短短 12 天（11 月 10 日至 21 日）便占了全部已取得文字 Token 的 **81.5%**，單日最高約 30.33 億。約 98.1% 的 Token 為快取輸入，顯示文字總計量遠大於實際新產生的文字。
+11 月 10 日至 21 日已取得約 187.38 億文字 Token；22 日至 26 日又取得約 89.24 億，第二個帳號的紀錄主要集中於後段。這 17 天便占了全部已取得文字 Token 的 **87.8%**，單日最高約 32.27 億（11 月 22 日）。約 98.1% 的 Token 為快取輸入，反映文字總計量以快取讀取為主。
 
 大型專案的消耗可能高度集中在密集施工與返修階段。與其等工作已經中斷才急著付費，若能在這些階段來臨前安排好升級與重設券的使用順序，就能讓已經投入的訂閱費用支援更多實際工作。
 
-資料範圍為 2026-10-01～11-30，61 天中取得 32 天的每日紀錄；這是整個帳戶的用量，包含其他活動，缺少的日期視為未知。Credits 計量值無法直接換算成實際支出或週額度比例。資料來源及技術限制見[工具驗證紀錄](../../tools/chatgpt-usage-analytics-exporter/VALIDATION.md)。
+資料範圍為 2026-10-01～11-30，61 天中兩帳號分別取得 32 天、6 天的每日用量紀錄；合計涵蓋 32 個不同日期，其中 31 個日期至少有一個帳號的文字 Token 數值。這是兩個帳號的整體已取得用量，包含其他活動；缺少的日期或欄位視為未知，因此各統計值只代表已取得的部分。Credits 計量值無法直接換算成實際支出或週額度比例。分帳號數據、合併口徑及技術限制見[工具驗證紀錄](../../tools/chatgpt-usage-analytics-exporter/VALIDATION.md)。
 
 ## 5. 開工前的額度安排
 
@@ -112,7 +112,7 @@ OpenAI [官方帳戶切換說明](https://help.openai.com/en/articles/20001068-u
 
 - 歷史比例：OpenAI Help Center 的 [Pro 方案說明](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers)舊版搜尋索引曾列出 Pro 100／Pro 200 相對於 Plus 的 5 倍、20 倍用量；原頁面已改版，舊文僅有索引摘要可供回查。
 - 現行規則：[ChatGPT 方案定價](https://chatgpt.com/zh-Hant/plans/pro/)、[Codex 重設](https://help.openai.com/en/articles/20001498-how-resets-work-in-codex)、[付費重設](https://help.openai.com/en/articles/20001507-paid-weekly-chatgpt-and-codex-rate-limit-resets)、[Credits 計價及購買說明](https://help.openai.com/en/articles/12642688-chatgpt-rate-card-for-plus-pro-and-business)、[多帳戶切換](https://help.openai.com/en/articles/20001068-using-multiple-chatgpt-accounts-on-web-and-mobile)，查核於 2026-12-17。
-- 實際用量：2026-12-17 的歷史匯出資料。兩次升級後恢復至 100% 為作者使用經驗；試算採用第 2 節列出的假設。
+- 實際用量：2026-12-17 的初次歷史匯出及 2026-12-18 的雙帳號歷史匯出資料。兩次升級後恢復至 100% 為作者使用經驗；試算採用第 2 節列出的假設。
 
 ## Navigation
 
