@@ -245,5 +245,5 @@
 
 ## Navigation
 
-* [返回根 README](../README.md)
 * [查看簡歷摘要](resume-lite.md)
+* [返回根 README](../README.md)

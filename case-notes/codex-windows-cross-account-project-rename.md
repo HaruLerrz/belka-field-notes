@@ -92,10 +92,13 @@ WHERE scope = 'global' AND key = 'local-projects';
 
 通用初版已通過 20 項合成資料測試。由於 SQLite 在 WAL 模式下無法保證跨資料庫檔案的整組交易原子性，雙份備份仍是必要步驟。適用資料結構、操作限制及驗證狀態統一記載於工具的 README。
 
-## References and Navigation
+## References
 
-- [通用工具、操作說明與測試紀錄](../tools/codex-project-name-repair/)
-- [SQLite Online Backup API](https://www.sqlite.org/backup.html)
-- [SQLite ATTACH DATABASE](https://www.sqlite.org/lang_attach.html)
-- [返回 Case Notes](README.md)
-- [返回根 README](../README.md)
+* [SQLite Online Backup API](https://www.sqlite.org/backup.html)
+* [SQLite ATTACH DATABASE](https://www.sqlite.org/lang_attach.html)
+
+## Navigation
+
+* [返回 Case Notes](README.md)
+* [查看通用工具與操作說明](../tools/codex-project-name-repair/)
+* [返回根 README](../README.md)

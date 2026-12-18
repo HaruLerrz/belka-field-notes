@@ -77,6 +77,6 @@ py -3 -m unittest -v test_repair
 
 ## Navigation
 
-- [原始故障排除案例](../../case-notes/codex-windows-cross-account-project-rename.md)
-- [返回 Tools Index](../README.md)
-- [返回根 README](../../README.md)
+* [返回 Tools Index](../)
+* [查看原始故障排除案例](../../case-notes/codex-windows-cross-account-project-rename.md)
+* [返回根 README](../../README.md)
