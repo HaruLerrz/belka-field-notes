@@ -117,6 +117,18 @@ Linux 容器、Node.js v22.16.0，執行：
 
 用量彙總及方案規劃的應用見[大型 AI 專案的額度規劃](../../case-notes/ai-collaboration/ai-project-usage-planning.md)。
 
+## v1.3.1 — HTTP 400 診斷與相容性（候選版）
+
+日期：2026-12-18（Asia/Taipei）。基準 GitHub main commit：`7e26eede09af43f0780604816e368eaa165fabb3`；六個正式工具檔案均已與 Git blob 雜湊核對。只讀 repo，不直接入庫。
+
+實際證據：repo 記錄兩帳號 12-18 均 14 次請求、13 次 200、1 次 400；12-17 原診斷檔另確認該 400 是 `daily-workspace-user-token-usage-breakdown?start_date=2026-11-30&end_date=2026-12-01&group_by=day`。分享診斷未含錯誤本文，私人原始 JSON 未取得。無可用已登入 Firefox Network，因此未獨立核對官方頁面的最新實際請求，沒有證據可認定 400 原因為 group_by 或端點不支援。本版只在伺服器明示拒絕 group_by 時允許移除它一次。
+
+公開制度資訊描述 ChatGPT／Codex 共用額度、不同模型及使用量計權，並不等於非公開 API 的欄位或歷史方案。尚未取得 12-18 變更後的新原始回應；新稽核候選不是已確認存在的欄位。保留原有單位與日期語意。
+
+本機 Node v24.24.0：語法檢查、既有 test.js 10 組、test-raw.js、test-dom.js、新 test-compat.js 均通過。合成測試包括泛用 400 不猜測、明確 group_by 拒絕後一次相容請求、模型維度與 Token 同物件、空資料、格式不符、HTTP 403 停止、明示不支援、成功探測與後續分段失敗、隱私遮罩與離線 HAR／私人 JSON 檢查。合成資料不是實際用量，也不是 API 已變更的證明。
+
+待實機驗收：優先離線分析既有私人原始 400 回應；其次官方 Firefox Network、v1.3.1 61 天實際匯出及原始／普通 JSON 一致性（若來源回傳同日多列或新結構，仍應以原始 JSON 核對，原有按日期去重規則只保留首列並記錄衝突）。驗收尚未完成。本版未宣稱成功取得模型層 Token，亦未宣稱平台不提供。
+
 ## Future Work
 
 * 進一步確認分類比例的分母與模型層 Credits 語意，並在輸出中明確標示來源單位。

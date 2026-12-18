@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT Usage Analytics Exporter（繁體中文）
 // @namespace    https://haruz.art/
-// @version      1.3.0
+// @version      1.3.1
 // @description  依自訂日期或全部歷史匯出 ChatGPT 用量分析、Token、Credits、工具活動及額度資訊（JSON/CSV）。
 // @author       Haruz & ChatGPT
 // @match        https://chatgpt.com/settings/usage*
@@ -228,6 +228,10 @@
     if (!Array.isArray(result?.data)) throw new Error('BAD_SHAPE（缺少 data 陣列，不能視作零用量）');
     state.successful_chunks++;
     state.success_segments.push(chunk);
+    if (result.data.length === 0) (state.empty_segments ??= []).push(chunk);
+    else if (!result.data.some(row => dateRE.test(row?.date || '') && within(row.date, chunk))) {
+      (state.no_in_range_segments ??= []).push(chunk);
+    }
     for (const rawDay of result.data) {
       if (!dateRE.test(rawDay?.date || '')) { state.invalid_date_rows++; continue; }
       if (!within(rawDay.date, chunk)) { state.out_of_range_rows++; continue; }
@@ -273,6 +277,12 @@
       dates_without_record_sample: sample,
       successful_segments: state.success_segments,
       failed_segments: state.failed_segments,
+      empty_segments: state.empty_segments || [],
+      no_in_range_segments: state.no_in_range_segments || [],
+      probe_results: state.probe_results || [],
+      source_status: state.source_status || (state.successful_chunks ? 'queried' : 'not_obtained'),
+      confirmed_unsupported: state.source_status === 'explicitly_unsupported',
+      model_token_evidence: state.model_token_evidence || null,
       unattempted_segments: state.unattempted_segments,
       interpretation: '缺少當日紀錄不等於當日零用量；失敗和未查詢的區間另列。',
     };
@@ -317,6 +327,9 @@
     reset: /(?:reset|renew|replenish|refresh)/i,
     temporal: /(?:date|timestamp|effective|_at$|_time$|period|start|end|expires)/i,
     event: /(?:event|history|historical|change|transition)/i,
+    model: /(?:model|reasoning|effort|speed)/i,
+    token_metrics: /(?:tokens?|input|output)/i,
+    shared_allowance: /(?:shared|codex|chatgpt|credits?|usage|allowance|budget)/i,
   };
   function normalizedKey(key) { return key.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase(); }
   function auditRaw(entries) {
@@ -393,10 +406,11 @@
       field_audit: auditRaw(capture.entries),
       filtered_report_semantics: 'filtered_report 的欄位白名單、資料清理與隱私說明只適用該子物件；responses 保留未篩選原始 JSON。',
       filtered_report: report,
+      source_coverage_when_failed: report ? null : (capture.sourceCoverage || null),
     };
   }
   // 診斷摘要僅允許固定名稱、狀態碼、日期範圍及計數；不含任意原始鍵路徑或原始欄位值。
-  const DIAGNOSTIC_KEYS = new Set(`plan plan_type plan_name plan_id subscription subscription_plan subscription_tier subscription_status subscription_history plan_history plan_changes plan_change_events subscription_events subscription_changes subscription_change_events tier membership entitlement entitlements billing_period billing_history upgrade upgrade_at upgrade_event upgrade_events downgrade downgrade_at downgrade_events old_plan new_plan previous_plan current_plan effective_date effective_at date timestamp start_date end_date start_at end_at starts_at ends_at started_at ended_at expires_at created_at updated_at period_start period_end window_start window_end quota quotas quota_limit quota_limits quota_history quota_windows quota_window allowance allowances rate_limit rate_limits rate_limit_history additional_rate_limits primary_window secondary_window limit_window_seconds window_seconds limit limit_value total_limit usage_limit maximum capacity remaining remaining_percent remaining_percentage remaining_ratio remaining_credits available_credits available balance used used_percent used_percentage used_credits credits total_credits used_ratio percent percentage reset reset_at reset_after_seconds reset_events reset_history reset_type resets renewal renew_at events event_type history historical_data historical_usage status`.split(' '));
+  const DIAGNOSTIC_KEYS = new Set(`plan plan_type plan_name plan_id subscription subscription_plan subscription_tier subscription_status subscription_history plan_history plan_changes plan_change_events subscription_events subscription_changes subscription_change_events tier membership entitlement entitlements billing_period billing_history upgrade upgrade_at upgrade_event upgrade_events downgrade downgrade_at downgrade_events old_plan new_plan previous_plan current_plan effective_date effective_at date timestamp start_date end_date start_at end_at starts_at ends_at started_at ended_at expires_at created_at updated_at period_start period_end window_start window_end quota quotas quota_limit quota_limits quota_history quota_windows quota_window allowance allowances rate_limit rate_limits rate_limit_history additional_rate_limits primary_window secondary_window limit_window_seconds window_seconds limit limit_value total_limit usage_limit maximum capacity remaining remaining_percent remaining_percentage remaining_ratio remaining_credits available_credits available balance used used_percent used_percentage used_credits credits total_credits used_ratio percent percentage reset reset_at reset_after_seconds reset_events reset_history reset_type resets renewal renew_at events event_type history historical_data historical_usage status model model_id models model_usage_values reasoning reasoning_effort reasoning_effort_usage_values effort speed speed_usage_values client client_usage_values product_surface product_surface_usage_values token_count input_tokens output_tokens total_tokens reasoning_tokens cached_input_tokens uncached_input_tokens cached_text_input_tokens uncached_text_input_tokens text_output_tokens text_total_tokens premium_tokens shared_usage shared_limit shared_allowance shared_quota codex_usage chatgpt_usage usage_budget credits_balance usage_values data totals dimensions metrics breakdown`.split(' '));
   function diagnosticFromRaw(raw) {
     const named = new Map();
     for (const f of raw.field_audit.fields) {
@@ -409,7 +423,7 @@
       r.response_indices = [...new Set([...r.response_indices,...f.response_indices])].sort((a,b)=>a-b);
     }
     const coverage = {};
-    for (const [source,c] of Object.entries(raw.filtered_report?.diagnostics?.source_coverage || {})) {
+    for (const [source,c] of Object.entries(raw.filtered_report?.diagnostics?.source_coverage || raw.source_coverage_when_failed || {})) {
       coverage[source] = Object.fromEntries(['requested_days','requested_chunks','successful_chunks','failed_chunks','unattempted_chunks','returned_rows_before_dedup','distinct_dates','earliest_date','latest_date','duplicate_rows','conflicting_rows','invalid_date_rows','out_of_range_rows_filtered','dates_without_record_count'].map(k=>[k,c[k]]));
     }
     return {
@@ -417,50 +431,139 @@
       exported_at_iso:raw.exported_at_iso, requested_range:raw.requested_range, collection_status:raw.collection_status, collection_error:raw.collection_error,
       interpretation:raw.field_audit.interpretation,
       historical_subscription_status:'unverified', historical_quota_status:'unverified',
-      responses:raw.responses.map(({index,path,attempt,received_at_iso,http_status,ok,body_status})=>({index,path,attempt,received_at_iso,http_status,ok,body_status})),
+      responses:raw.responses.map(({index,path,attempt,received_at_iso,http_status,ok,body_status,phase,error_diagnostic,shape})=>({index,path,attempt,received_at_iso,http_status,ok,body_status,phase,error_diagnostic,shape})),
+      request_diagnostics:raw.filtered_report?.diagnostics?.request_diagnostics || [],
+      source_outcomes:Object.fromEntries(Object.entries(raw.filtered_report?.diagnostics?.source_coverage || raw.source_coverage_when_failed || {}).map(([k,v])=>[k,{source_status:v.source_status,confirmed_unsupported:v.confirmed_unsupported,probe_results:v.probe_results,failed_segments:v.failed_segments,unattempted_segments:v.unattempted_segments,empty_segments:v.empty_segments,no_in_range_segments:v.no_in_range_segments,model_token_evidence:v.model_token_evidence}])),
       summary:raw.field_audit.summary, known_field_matches:Array.from(named.values()), daily_coverage:coverage,
       note:'僅固定欄位名稱、請求範圍與統計；未知欄位候選的完整名稱及原始值請留在私人 JSON 內核對。',
     };
   }
-  async function readEndpoint(path) {
+  // 固定端點、參數值與錯誤模板；任意伺服器文字可能包含識別碼，絕不原樣放入分享診斷。
+  const SAFE_CODES = new Set(['bad_request','invalid_request','invalid_request_error','unknown_parameter','unsupported_parameter','unrecognized_parameter','invalid_parameter','extra_forbidden','endpoint_not_supported','feature_not_supported','unsupported_endpoint','permission_denied','forbidden','unauthorized','rate_limit_exceeded','not_found','validation_error','invalid_date_range','missing_parameter','missing','value_error']);
+  const UNSUPPORTED_CODES = new Set(['endpoint_not_supported','feature_not_supported','unsupported_endpoint']);
+  const KNOWN_PATHS = new Set([PREFIX+'/usage', ...['counts','model_token_details','category_shares','plugin_activity','skill_activity'].map(n=>buildQuery(n,{start:'2026-01-01',end_exclusive:'2026-01-02'}).split('?')[0])]);
+  function safeRequest(path) {
+    let u; try {u=new URL(path,'https://chatgpt.com');} catch (_) {return null;}
+    if (u.origin !== 'https://chatgpt.com' || u.username || u.password) return null;
+    const params = {}; let redacted_parameter_count=0;
+    for (const [k,v] of u.searchParams) {
+      const permitted = (['start_date','end_date'].includes(k) && dateRE.test(v)) ||
+        (k==='group_by' && v==='day') || (k==='units' && v==='percent') ||
+        (k==='workspace_user' && v==='true') || (['top_plugin_limit','top_skill_limit'].includes(k)&&v==='100');
+      if (permitted) params[k]=v; else redacted_parameter_count++;
+    }
+    return {endpoint:KNOWN_PATHS.has(u.pathname)?u.pathname:'[unrecognized endpoint redacted]',parameters:params,redacted_parameter_count};
+  }
+  function safeError(body) {
+    const candidates=[body?.error,body?.detail,body].flatMap(x=>Array.isArray(x)?x.slice(0,20):[x]).filter(x=>x!=null);
+    let code=null, code_redacted=false, message_present=false, group_by_rejected=false;
+    const messages=new Set();
+    const explicitCodes=new Set(['unknown_parameter','unsupported_parameter','unrecognized_parameter','extra_forbidden']);
+    for (const x of candidates) {
+      const val=typeof x==='object'?(x.code??x.type):null;
+      if (typeof val==='string') {if(SAFE_CODES.has(val)) {if(!code||UNSUPPORTED_CODES.has(val))code=val;} else code_redacted=true;}
+      const param=typeof x==='object'?(x.param??x.parameter):null;
+      const loc=typeof x==='object'?x.loc:null;
+      const isGroup=param==='group_by'||(Array.isArray(loc)&&loc.length===2&&loc[0]==='query'&&loc[1]==='group_by');
+      const msg=typeof x==='string'?x:(x.message??x.msg);
+      if (typeof msg==='string' && msg.length) {
+        message_present=true;
+        // 只辨認完整固定句型，不轉載任何自由文字或被回顯的參數值。
+        if (/^(?:unknown|unrecognized|unsupported|unexpected) (?:query )?parameter[: ]+['"]?group_by['"]?\.?$/i.test(msg.trim()) ||
+          (isGroup && val==='extra_forbidden' && /^extra inputs are not permitted\.?$/i.test(msg.trim()))) {
+          group_by_rejected=true; messages.add('伺服器明示 group_by 為不接受的參數。');
+        } else if (/^(?:bad request|invalid request|validation error|forbidden|unauthorized|not found|rate limit exceeded)\.?$/i.test(msg.trim())) {
+          messages.add(msg.trim().replace(/\.$/,'').toLowerCase());
+        } else messages.add('[未辨識的錯誤訊息已遮罩；完整本文僅見私人原始 JSON]');
+      }
+      if (isGroup && explicitCodes.has(val)) group_by_rejected=true;
+    }
+    if (group_by_rejected) messages.add('結構化代碼或固定訊息明示 group_by 不接受。');
+    return {error_code:code,unrecognized_code_redacted:code_redacted,message_present,error_message:[...messages].join('；')||null,group_by_rejected,explicitly_unsupported:UNSUPPORTED_CODES.has(code)};
+  }
+  const TOKEN_FIELDS = new Set([...METRIC_NAMES].filter(k=>k.endsWith('_tokens')||k==='token_count'));
+  function responseShape(body) {
+    const data=body?.data;
+    const result={data_is_array:Array.isArray(data),data_rows:Array.isArray(data)?data.length:null,dated_rows:0,model_dimension_seen:false,reasoning_dimension_seen:false,token_metric_names:[],model_token_rows:0,known_fields:[],scan_truncated:false};
+    if(!body||typeof body!=='object') return result;
+    const fields=new Set(), tokens=new Set(); let visited=0;
+    function visit(x,depth,found) {
+      if(!x||typeof x!=='object'||depth>MAX_DEPTH)return;
+      if(++visited>50000){result.scan_truncated=true;return;}
+      if(Array.isArray(x)){for(const item of x){visit(item,depth+1,found);if(result.scan_truncated)break;}return;}
+      // 模型名稱及 Token 必須位於同一明細物件；不把同日 totals 與其他 model 陣列錯配。
+      const entries=Object.entries(x);
+      const model=entries.some(([k,v])=>['model','model_id'].includes(k)&&typeof v==='string'&&v.length>0) ||
+        ['model','model_id'].some(k=>typeof x.dimensions?.[k]==='string'&&x.dimensions[k].length>0);
+      const metric=entries.some(([k,v])=>TOKEN_FIELDS.has(k)&&typeof v==='number'&&Number.isFinite(v)) ||
+        ['tokens','metrics','totals'].some(k=>x[k]&&typeof x[k]==='object'&&Object.entries(x[k]).some(([key,v])=>TOKEN_FIELDS.has(key)&&typeof v==='number'&&Number.isFinite(v)));
+      if(model)result.model_dimension_seen=true;
+      if(model&&metric)found.pair=true;
+      for(const [k,v] of entries){
+        const n=normalizedKey(k);
+        if(DIAGNOSTIC_KEYS.has(n))fields.add(n);
+        if(['reasoning','reasoning_effort','effort'].includes(n))result.reasoning_dimension_seen=true;
+        if(TOKEN_FIELDS.has(k)&&typeof v==='number'&&Number.isFinite(v))tokens.add(k);
+        if(v&&typeof v==='object')visit(v,depth+1,found);
+        if(result.scan_truncated)break;
+      }
+    }
+    if(Array.isArray(data)){
+      for(const row of data){const found={pair:false}; visit(row,0,found);if(dateRE.test(row?.date||'')){result.dated_rows++;if(found.pair)result.model_token_rows++;}if(result.scan_truncated)break;}
+    }
+    visit(body,0,{pair:false});
+    result.known_fields=[...fields].sort();result.token_metric_names=[...tokens].sort();
+    return result;
+  }
+  let requestDiagnostics=[];
+  async function readEndpoint(path, phase='segment', maxAttempts=3) {
     const token = getToken();
     const options = { method: 'GET', credentials: 'include', cache: 'no-store', headers: {}, signal: abortController?.signal };
     if (token) options.headers.Authorization = `Bearer ${token}`;
-    for (let attempt = 0; attempt < 3; attempt++) {
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
       if (cancelled) throw new Error('已取消');
+      const entry = {index:requestDiagnostics.length,path,attempt:attempt+1,phase,received_at_iso:null,http_status:null,ok:false};
       let response;
       try { response = await fetch(path, options); }
       catch (error) {
-        if (rawCapture) rawCapture.entries.push({index:rawCapture.entries.length,path,attempt:attempt+1,received_at_iso:null,http_status:null,ok:false,body_status:cancelled || error?.name === 'AbortError' ? 'aborted' : 'network_error'});
+        entry.body_status=cancelled||error?.name==='AbortError'?'aborted':'network_error';
+        requestDiagnostics.push({...entry,request:safeRequest(path)});
+        if(rawCapture)rawCapture.entries.push(entry);
         if (cancelled || error?.name === 'AbortError') throw new Error('已取消');
-        if (attempt < 2) { await pause(1000 * (attempt + 1)); continue; }
-        throw new Error(`NETWORK：${error.message}`);
+        if (attempt+1<maxAttempts) { await pause(1000*(attempt+1)); continue; }
+        throw new Error('NETWORK：連線失敗');
       }
-      if (rawCapture) {
-        const entry = { index: rawCapture.entries.length, path, attempt: attempt + 1,
-          received_at_iso: new Date().toISOString(), http_status: response.status ?? (response.ok ? 200 : null), ok: response.ok };
-        rawCapture.entries.push(entry);
-        try {
-          if (typeof response.text === 'function') {
-            const original = await response.text();
-            entry.body = JSON.parse(original);
-            entry.body_json_text = original; // 原始 JSON 字串：保留數字字面值、重複鍵及原始格式供核對。
-          } else entry.body = await response.json();
-          entry.body_status = 'json';
-        } catch (_) { entry.body_status = 'not_parseable_json'; }
-        if (response.ok) {
-          if (!Object.hasOwn(entry, 'body')) throw new Error('回應不是有效 JSON');
-          return entry.body;
-        }
-      } else if (response.ok) return response.json();
-      if ((response.status === 429 || response.status >= 500) && attempt < 2) {
-        await pause(response.status === 429 ? 2000 * (attempt + 1) : 1000 * (attempt + 1));
-        continue;
-      }
-      const error = new Error(`HTTP ${response.status} (${path.split('?')[0]})`);
-      error.httpStatus = response.status;
-      throw error;
+      entry.received_at_iso=new Date().toISOString();entry.http_status=response.status??(response.ok?200:null);entry.ok=response.ok;
+      let body;
+      try{
+        if(typeof response.text==='function'){
+          const original=await response.text();body=JSON.parse(original);if(rawCapture)entry.body_json_text=original;
+        }else body=await response.json();
+        if(body===undefined)throw new Error('invalid JSON');
+        entry.body_status='json';if(rawCapture)entry.body=body;
+      }catch(_){entry.body_status='not_parseable_json';}
+      entry.shape=responseShape(body);
+      if(!response.ok)entry.error_diagnostic=safeError(body);
+      const {body:privateBody,body_json_text:privateText,...safeEntry}=entry;
+      requestDiagnostics.push({...safeEntry,request:safeRequest(path)});
+      if(rawCapture)rawCapture.entries.push(entry);
+      if(response.ok){if(entry.body_status!=='json')throw new Error('回應不是有效 JSON');return body;}
+      if(response.status>=500&&attempt+1<maxAttempts){await pause(1000*(attempt+1));continue;}
+      const error=new Error(`HTTP ${response.status} (${path.split('?')[0]})`);
+      error.httpStatus=response.status;error.diagnostic=entry.error_diagnostic;throw error;
     }
+  }
+  function modelQuery(chunk, omitGroupBy) {
+    const path=buildQuery('model_token_details',chunk);
+    return omitGroupBy ? path.replace('&group_by=day','') : path;
+  }
+  function modelOutcome(state, reportRows) {
+    const shape=responseShape({data:reportRows});
+    state.model_token_evidence=shape;
+    if(state.source_status)return;
+    state.source_status=shape.model_token_rows?'model_token_records_observed':
+      state.byDate.size?'success_without_confirmed_model_token_metrics':
+      state.successful_chunks?'success_no_in_range_records':'not_obtained';
   }
   function chooseRange(now) {
     const mode = rangeSelect.value;
@@ -477,6 +580,7 @@
   }
   async function collect() {
     if (location.hostname !== 'chatgpt.com') throw new Error('請在官方 ChatGPT 網站操作。');
+    requestDiagnostics=[];
     const now = new Date();
     const range = chooseRange(now);
     if (rawCapture) rawCapture.range = { start_date:range.start, end_date_exclusive:range.exclusive, days:range.days, mode:range.mode };
@@ -485,10 +589,18 @@
     const errors = [];
     const sourceCoverage = {};
     const sources = ['counts', 'model_token_details', 'category_shares', 'plugin_activity', 'skill_activity'];
+    if(rawCapture){
+      rawCapture.sourceCoverage=sourceCoverage;
+      for(const name of sources)sourceCoverage[name]=coverage({
+        byDate:new Map(),requested_chunks:chunks.length,successful_chunks:0, rows_returned:0,duplicate_rows:0,
+        conflicting_rows:0,conflict_dates:[],invalid_date_rows:0,out_of_range_rows:0,success_segments:[],
+        failed_segments:[],unattempted_segments:chunks.map(c=>({...c,reason:'尚未開始查詢'})),source_status:'not_attempted'
+      },range.start,range.exclusive);
+    }
     const quotaCapturedAt = new Date().toISOString();
     try {
       setStatus('讀取當前額度窗口（1 次快照）…');
-      received.quota = await readEndpoint(`${PREFIX}/usage`);
+      received.quota = await readEndpoint(`${PREFIX}/usage`,'current_snapshot');
     } catch (e) {
       if (cancelled) throw e;
       if ([401, 429].includes(e.httpStatus)) throw e;
@@ -501,24 +613,40 @@
         rows_returned: 0, duplicate_rows: 0, conflicting_rows: 0, conflict_dates: [],
         invalid_date_rows: 0, out_of_range_rows: 0,
       };
-      // 老版此來源曾 400：先用一天做相容性探測，避免全歷史掃描反覆失敗。
+      let omitGroupBy=false, probeResponse=null, probeSample=null;
+      let fallbackUsed=false;
       if (name === 'model_token_details') {
-        const latest = chunks[0];
-        const sample = { start: dayAt(dayNumber(latest.end_exclusive) - 1), end_exclusive: latest.end_exclusive };
-        try {
-          setStatus(`探測 ${name} 的單日查詢…`);
-          await readEndpoint(buildQuery(name, sample));
-        } catch (e) {
-          if (cancelled) throw e;
-          if ([401, 429].includes(e.httpStatus)) throw e;
-          if (e.httpStatus === 400 || e.httpStatus === 403) {
-            state.unattempted_segments = chunks.map((c) => ({ ...c, reason: `單日查詢 HTTP ${e.httpStatus}，停止此來源以避免重複失敗` }));
-            errors.push(`${name}: 單日查詢 HTTP ${e.httpStatus}；整個要求範圍尚未取得`);
-            sourceCoverage[name] = coverage(state, range.start, range.exclusive);
-            received[name] = [];
-            continue;
+        const latest=chunks[0];
+        probeSample={start:dayAt(dayNumber(latest.end_exclusive)-1),end_exclusive:latest.end_exclusive};
+        state.probe_results=[];
+        for(let variant=0;variant<2;variant++){
+          const path=modelQuery(probeSample,omitGroupBy);
+          try{
+            setStatus(`探測 ${name} 的單日查詢…`);
+            probeResponse=await readEndpoint(path,'model_probe',1);
+            if(!Array.isArray(probeResponse?.data))throw new Error('BAD_SHAPE（缺少 data 陣列）');
+            state.probe_results.push({request:safeRequest(path),outcome:probeResponse.data.length?'success_with_rows':'success_empty',shape:responseShape(probeResponse),http_status:requestDiagnostics.at(-1)?.http_status??200});
+            break;
+          }catch(e){
+            if(cancelled)throw e;
+            state.probe_results.push({request:safeRequest(path),outcome:'probe_failed',failure_reason:e.httpStatus?'http_error':e.message.startsWith('BAD_SHAPE')?'unexpected_response_shape':'network_or_parse_error',http_status:e.httpStatus??requestDiagnostics.at(-1)?.http_status??null,error_diagnostic:e.diagnostic??null});
+            if([401,403,429].includes(e.httpStatus)){
+              if(e.httpStatus!==403){
+                state.source_status='probe_failed_unverified';
+                state.unattempted_segments=chunks.map(c=>({...c,reason:'認證或限流；停止全部查詢'}));
+                sourceCoverage[name]=coverage(state,range.start,range.exclusive);throw e;
+              }
+            }else if(variant===0&&e.httpStatus===400&&e.diagnostic?.group_by_rejected&&!e.diagnostic?.explicitly_unsupported){
+              omitGroupBy=true;continue;
+            }
+            state.source_status=e.httpStatus===403?'access_denied':e.diagnostic?.explicitly_unsupported?'explicitly_unsupported':'probe_failed_unverified';
+            state.unattempted_segments=chunks.map(c=>({...c,reason:'單日相容性探測失敗；尚未查詢此區段'}));
+            errors.push(`${name}: ${e.message}；整個要求範圍尚未取得`);
+            break;
           }
-          // 暫時性錯誤仍由正式分段處理。
+        }
+        if(state.source_status){
+          sourceCoverage[name]=coverage(state,range.start,range.exclusive);received[name]=[];continue;
         }
       }
       for (let i = 0; i < chunks.length; i++) {
@@ -526,29 +654,43 @@
         const chunk = chunks[i];
         setStatus(`讀取 ${name}（${i + 1}/${chunks.length}）：${chunk.start}～${dayAt(dayNumber(chunk.end_exclusive) - 1)}`);
         try {
-          const response = await readEndpoint(buildQuery(name, chunk));
+          const response = name==='model_token_details' && probeSample?.start===chunk.start && probeSample.end_exclusive===chunk.end_exclusive
+            ? probeResponse : await readEndpoint(name==='model_token_details'?modelQuery(chunk,omitGroupBy):buildQuery(name,chunk),'segment',name==='model_token_details'?1:3);
           mergeChunk(state, name, chunk, response);
         } catch (e) {
-          if (cancelled) throw e;
-          if ([401, 429].includes(e.httpStatus)) throw e;
-          if (e.httpStatus === 403) {
+          if (cancelled || [401,429].includes(e.httpStatus)){
+            state.failed_segments.push({...chunk,error:cancelled?'已取消':e.message});
+            state.unattempted_segments.push(...chunks.slice(i+1).map(c=>({...c,reason:'取消、認證或限流；停止全部查詢'})));
+            sourceCoverage[name]=coverage(state,range.start,range.exclusive);throw e;
+          }
+          if (e.httpStatus === 403 || (e.httpStatus===400 && (name==='model_token_details' || fallbackUsed))) {
             state.failed_segments.push({ ...chunk, error: e.message });
-            state.unattempted_segments.push(...chunks.slice(i + 1).map((c) => ({ ...c, reason: '此來源 HTTP 403，已停止後續分段' })));
+            state.unattempted_segments.push(...chunks.slice(i + 1).map((c) => ({ ...c, reason: `此來源 HTTP ${e.httpStatus}，已停止後續分段` })));
             errors.push(`${name}: ${e.message}；其餘區段未查詢`);
             break;
           }
           // 若原 API 限制日期跨度，以更小區間重新讀取；失敗仍明確保留。
-          if (e.httpStatus === 400 && dayNumber(chunk.end_exclusive) - dayNumber(chunk.start) > 1) {
+          if (name!=='model_token_details' && !fallbackUsed && e.httpStatus === 400 && dayNumber(chunk.end_exclusive) - dayNumber(chunk.start) > 1) {
+            fallbackUsed=true;
             try {
               // 先探測單日：若單日也 400，避免將一個完全不可用的端點拆成數十次失敗。
               const one = { start: dayAt(dayNumber(chunk.end_exclusive) - 1), end_exclusive: chunk.end_exclusive };
-              await readEndpoint(buildQuery(name, one));
-              await readSmallerChunks(name, chunk, state);
+              await readEndpoint(buildQuery(name, one),'range_probe',1);
+              const stop=await readSmallerChunks(name, chunk, state);
+              if(stop){
+                state.unattempted_segments.push(...chunks.slice(i+1).map(c=>({...c,reason:'縮半查詢遭拒；停止此來源'})));
+                break;
+              }
               continue;
             } catch (smallerError) {
               if (cancelled) throw smallerError;
               if ([401, 429].includes(smallerError.httpStatus)) throw smallerError;
               e = smallerError;
+              if([400,403].includes(e.httpStatus)){
+                state.failed_segments.push({...chunk,error:e.message});
+                state.unattempted_segments.push(...chunks.slice(i+1).map(c=>({...c,reason:'區段相容性探測失敗'})));
+                errors.push(`${name}: ${e.message}`);break;
+              }
             }
           }
           state.failed_segments.push({ ...chunk, error: e.message });
@@ -556,9 +698,11 @@
         }
       }
       received[name] = Array.from(state.byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
+      if(name==='model_token_details')modelOutcome(state,received[name]);
       if (state.failed_segments.length) errors.push(`${name}: ${state.failed_segments.length} 個較小區間查詢失敗（詳見 source_coverage）`);
       sourceCoverage[name] = coverage(state, range.start, range.exclusive);
     }
+    if(rawCapture)rawCapture.sourceCoverage=sourceCoverage;
     if (!sources.some((name) => sourceCoverage[name].successful_chunks > 0)) {
       throw new Error(`沒有任何每日來源成功取得。請保留原資料並檢查診斷：${errors.slice(0, 3).join('；')}`);
     }
@@ -579,8 +723,9 @@
         successful_sources: [...(received.quota ? ['quota'] : []), ...sources.filter((name) => sourceCoverage[name].successful_chunks > 0)],
         failed_sources: errors,
         source_coverage: sourceCoverage,
+        request_diagnostics: requestDiagnostics.slice(),
         requested_chunks_per_daily_source: chunks.length,
-        partial_data: errors.length > 0 || Object.values(sourceCoverage).some((x) => x.failed_chunks || x.unattempted_chunks || x.conflicting_rows),
+        partial_data: errors.length > 0 || Object.values(sourceCoverage).some((x) => x.failed_chunks || x.unattempted_chunks || x.conflicting_rows || x.no_in_range_segments?.length || x.source_status==='success_without_confirmed_model_token_metrics'),
       },
       notes: [
         '不需切換官方頁面選單。JSON 同時包含 API 提供的所有允許分類欄位。',
@@ -598,7 +743,7 @@
     if (report.diagnostics.truncated_rows) report.diagnostics.partial_data = true;
     return report;
   }
-  // 僅在 HTTP 400（通常為日期跨度不支援）時遞迴縮小；任一失敗都保留範圍。
+  // 每來源至多一次縮半相容性探測，禁止遞迴與盲目重試。
   async function readSmallerChunks(name, chunk, state) {
     const start = dayNumber(chunk.start), end = dayNumber(chunk.end_exclusive);
     if (end - start <= 1) throw new Error(`HTTP 400（單日 ${chunk.start}）`);
@@ -607,14 +752,15 @@
     for (const part of parts) {
       if (cancelled) throw new Error('已取消');
       try {
-        const response = await readEndpoint(buildQuery(name, part));
+        const response = await readEndpoint(buildQuery(name, part),'range_fallback',1);
         mergeChunk(state, name, part, response);
       } catch (e) {
         if ([401, 429].includes(e.httpStatus) || cancelled) throw e;
-        if (e.httpStatus === 400 && dayNumber(part.end_exclusive) - dayNumber(part.start) > 1) {
-          await readSmallerChunks(name, part, state);
-        } else {
-          state.failed_segments.push({ ...part, error: e.message });
+        state.failed_segments.push({ ...part, error: e.message });
+        if([400,403].includes(e.httpStatus)){
+          const remaining=parts.slice(parts.indexOf(part)+1);
+          state.unattempted_segments.push(...remaining.map(c=>({...c,reason:`HTTP ${e.httpStatus}`})));
+          return true;
         }
       }
     }
